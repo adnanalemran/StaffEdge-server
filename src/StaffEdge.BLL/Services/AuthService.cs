@@ -28,7 +28,8 @@ namespace StaffEdge.BLL.Services
 
             // Create JWT
             var tokenHandler = new JwtSecurityTokenHandler();
-            var key = Encoding.ASCII.GetBytes("$2a$11$HgZXULk750cp/7JHcZ3O1.04Sx/WFbEW1kGcL3U4wZN.D2StL85hm");
+            var keyString = _config["Jwt:Key"] ?? throw new InvalidOperationException("Missing Jwt:Key configuration.");
+            var key = Encoding.ASCII.GetBytes(keyString);
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
