@@ -23,7 +23,8 @@ namespace StaffEdge.DAL.Domain
 
 
 
-        public string? Gender { get; set; }
+        public int? GenderId { get; set; }
+        public Gender? Gender { get; set; }
         public string? Bio { get; set; }
         public int MyProperty { get; set; }
         public string? PhoneNumber { get; set; }

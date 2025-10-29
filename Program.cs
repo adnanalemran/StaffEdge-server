@@ -58,8 +58,10 @@ builder.Services.AddAuthentication(options =>
 
 // DI
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IGenderRepository, GenderRepository>();
 builder.Services.AddScoped<StaffEdge.DAL.Interface.IUnitOfWork, StaffEdge.DAL.UnitOfWork>();
 builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<GenderService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

@@ -22,6 +22,30 @@ namespace StaffEdge.DAL.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("StaffEdge.DAL.Domain.Gender", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Genders");
+                });
+
             modelBuilder.Entity("StaffEdge.DAL.Domain.User", b =>
                 {
                     b.Property<int>("Id")
@@ -64,8 +88,8 @@ namespace StaffEdge.DAL.Migrations
                     b.Property<int?>("EmploymentType")
                         .HasColumnType("int");
 
-                    b.Property<string>("Gender")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int?>("GenderId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("HireDate")
                         .HasColumnType("datetime2");
@@ -105,6 +129,7 @@ namespace StaffEdge.DAL.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<decimal?>("Salary")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<int?>("SupervisorId")
@@ -121,7 +146,19 @@ namespace StaffEdge.DAL.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
+                    b.HasIndex("GenderId");
+
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("StaffEdge.DAL.Domain.User", b =>
+                {
+                    b.HasOne("StaffEdge.DAL.Domain.Gender", "Gender")
+                        .WithMany()
+                        .HasForeignKey("GenderId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Gender");
                 });
 #pragma warning restore 612, 618
         }

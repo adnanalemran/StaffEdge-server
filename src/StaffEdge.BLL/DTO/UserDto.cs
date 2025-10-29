@@ -8,7 +8,8 @@ namespace StaffEdge.BLL.DTO
         public int Id { get; set; }
         public string? Name { get; set; }
         public string Email { get; set; } = string.Empty;
-        public string? Gender { get; set; }
+        public int? GenderId { get; set; }
+        public string? GenderName { get; set; }
         public string? Bio { get; set; }
         public string? PhoneNumber { get; set; }
         public string? AlternatePhone { get; set; }
