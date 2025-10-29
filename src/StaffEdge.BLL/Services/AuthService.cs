@@ -18,7 +18,7 @@ namespace StaffEdge.BLL.Services
             _config = config;
         }
 
-        public async Task<string?> Authenticate(string email, string password)
+        public async Task<BLL.DTO.AuthResponseDto?> Authenticate(string email, string password)
         {
             var user = await _userRepository.GetByEmailAsync(email);
             if (user == null) return null;
@@ -45,7 +45,42 @@ namespace StaffEdge.BLL.Services
             };
 
             var token = tokenHandler.CreateToken(tokenDescriptor);
-            return tokenHandler.WriteToken(token);
+
+            var userDto = new BLL.DTO.UserDto
+            {
+                Id = user.Id,
+                Name = user.Name,
+                Email = user.Email,
+                Gender = user.Gender,
+                Bio = user.Bio,
+                PhoneNumber = user.PhoneNumber,
+                AlternatePhone = user.AlternatePhone,
+                Address = user.Address,
+                Nationality = user.Nationality,
+                NIDOrPassport = user.NIDOrPassport,
+                UserRole = user.UserRole,
+                MaritalStatus = user.MaritalStatus,
+                EmploymentType = user.EmploymentType,
+                SupervisorId = user.SupervisorId,
+                EmergencyContactName = user.EmergencyContactName,
+                EmergencyContactPhone = user.EmergencyContactPhone,
+                EmergencyRelation = user.EmergencyRelation,
+                IsActive = user.IsActive,
+                JobTitle = user.JobTitle,
+                Department = user.Department,
+                OfficeLocation = user.OfficeLocation,
+                HireDate = user.HireDate,
+                ProbationEndDate = user.ProbationEndDate,
+                Salary = user.Salary,
+                WorkShift = user.WorkShift,
+                CreatedAt = user.CreatedAt
+            };
+
+            return new BLL.DTO.AuthResponseDto
+            {
+                Token = tokenHandler.WriteToken(token),
+                User = userDto
+            };
         }
     }
 }

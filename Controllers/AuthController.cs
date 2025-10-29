@@ -17,10 +17,10 @@ namespace StaffEdge.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginDto loginDto)
         {
-            var token = await _authService.Authenticate(loginDto.Email, loginDto.Password);
-            if (token == null) return Unauthorized("Invalid credentials");
+            var response = await _authService.Authenticate(loginDto.Email, loginDto.Password);
+            if (response == null) return Unauthorized("Invalid credentials");
 
-            return Ok(new { Token = token });
+            return Ok(response);
         }
     }
 }
