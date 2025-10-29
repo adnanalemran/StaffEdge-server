@@ -4,6 +4,7 @@
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <DefaultItemExcludes>$(DefaultItemExcludes);src\**\*</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,8 +20,14 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\StaffEdge.BLL\StaffEdge.BLL.csproj" />
-    <ProjectReference Include="..\StaffEdge.DAL\StaffEdge.DAL.csproj" />
+    <Compile Remove="src\**\*.cs" />
+    <None Remove="src\**\*" />
+    <EmbeddedResource Remove="src\**\*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="src\StaffEdge.BLL\StaffEdge.BLL.csproj" />
+    <ProjectReference Include="src\StaffEdge.DAL\StaffEdge.DAL.csproj" />
   </ItemGroup>
 
 </Project>

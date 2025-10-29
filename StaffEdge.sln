@@ -5,9 +5,9 @@ VisualStudioVersion = 17.14.36408.4 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StaffEdge", "StaffEdge.csproj", "{1B04F167-875A-4D78-8DFA-5DFF79744E74}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StaffEdge.DAL", "..\StaffEdge.DAL\StaffEdge.DAL.csproj", "{6F691E56-FA19-4FBF-BA7C-7E5A256AEA14}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StaffEdge.DAL", "src\StaffEdge.DAL\StaffEdge.DAL.csproj", "{6F691E56-FA19-4FBF-BA7C-7E5A256AEA14}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StaffEdge.BLL", "..\StaffEdge.BLL\StaffEdge.BLL.csproj", "{FA74ADF7-55E3-4258-B335-C3D5342870C6}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StaffEdge.BLL", "src\StaffEdge.BLL\StaffEdge.BLL.csproj", "{FA74ADF7-55E3-4258-B335-C3D5342870C6}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
