@@ -18,6 +18,13 @@ namespace StaffEdge.Controllers
             [HttpGet]
             public async Task<IActionResult> GetUsers() => Ok(await _userService.GetUsers());
 
+            [HttpGet("paged")]
+            public async Task<IActionResult> GetUsersPaged([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+            {
+                var result = await _userService.GetUsersPaged(page, pageSize);
+                return Ok(result);
+            }
+
 
             [HttpGet("{id}")]
             public async Task<IActionResult> GetUser(int id)

@@ -58,6 +58,7 @@ builder.Services.AddAuthentication(options =>
 
 // DI
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<StaffEdge.DAL.Interface.IUnitOfWork, StaffEdge.DAL.UnitOfWork>();
 builder.Services.AddScoped<UserService>();
 var app = builder.Build();
 

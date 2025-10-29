@@ -12,15 +12,29 @@ namespace StaffEdge.BLL.Services
     public class UserService
     {
         private readonly IUserRepository _userRepository;
+        private readonly DAL.Interface.IUnitOfWork _unitOfWork;
 
 
-        public UserService(IUserRepository userRepository)
+        public UserService(IUserRepository userRepository, DAL.Interface.IUnitOfWork unitOfWork)
         {
             _userRepository = userRepository;
+            _unitOfWork = unitOfWork;
         }
 
 
         public async Task<IEnumerable<User>> GetUsers() => await _userRepository.GetAllAsync();
+
+        public async Task<BLL.DTO.PagedResult<User>> GetUsersPaged(int page = 1, int pageSize = 20)
+        {
+            var (items, total) = await _userRepository.GetPagedAsync(page, pageSize);
+            return new BLL.DTO.PagedResult<User>
+            {
+                Items = items,
+                Total = total,
+                Page = page,
+                PageSize = pageSize
+            };
+        }
 
 
         public async Task<User?> GetUserById(int id) => await _userRepository.GetByIdAsync(id);
@@ -40,21 +54,21 @@ namespace StaffEdge.BLL.Services
 
 
             await _userRepository.AddAsync(user);
-            return await _userRepository.SaveChangesAsync();
+            return await _unitOfWork.SaveChangesAsync();
         }
 
 
         public async Task<bool> UpdateUser(User user)
         {
             await _userRepository.UpdateAsync(user);
-            return await _userRepository.SaveChangesAsync();
+            return await _unitOfWork.SaveChangesAsync();
         }
 
 
         public async Task<bool> DeleteUser(int id)
         {
             await _userRepository.DeleteAsync(id);
-            return await _userRepository.SaveChangesAsync();
+            return await _unitOfWork.SaveChangesAsync();
         }
     }
 }
