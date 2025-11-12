@@ -1,7 +1,10 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using StaffEdge.BLL.DTO;
 using StaffEdge.BLL.Interface;
+using StaffEdge.DAL.Data;
+using StaffEdge.DAL.Domain;
 using StaffEdge.DAL.Interface;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -12,17 +15,24 @@ namespace StaffEdge.BLL.Services
     public class AuthService : IAuthService
     {
         private readonly IUserRepository _userRepository;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly AppDbContext _context;
         private readonly IConfiguration _config;
 
-        public AuthService(IUserRepository userRepository, IConfiguration config)
+        public AuthService(IUserRepository userRepository, IUnitOfWork unitOfWork, AppDbContext context, IConfiguration config)
         {
             _userRepository = userRepository;
+            _unitOfWork = unitOfWork;
+            _context = context;
             _config = config;
         }
 
         public async Task<AuthResponseDto?> Authenticate(string email, string password)
         {
-            var user = await _userRepository.GetByEmailAsync(email);
+            var user = await _context.Users
+                .Include(u => u.Gender)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Email == email);
             if (user == null) return null;
 
             // Verify password
@@ -77,6 +87,94 @@ namespace StaffEdge.BLL.Services
                 Salary = user.Salary,
                 WorkShift = user.WorkShift,
                 CreatedAt = user.CreatedAt
+            };
+
+            return new AuthResponseDto
+            {
+                Token = tokenHandler.WriteToken(token),
+                User = userDto
+            };
+        }
+
+        public async Task<AuthResponseDto?> Register(SignupDto signupDto)
+        {
+            // Check if user already exists
+            var existingUser = await _userRepository.GetByEmailAsync(signupDto.Email);
+            if (existingUser != null) return null;
+
+            // Create new user
+            var user = new User
+            {
+                Name = signupDto.Name,
+                Email = signupDto.Email,
+                Password = BCrypt.Net.BCrypt.HashPassword(signupDto.Password),
+                GenderId = signupDto.GenderId,
+                PhoneNumber = signupDto.PhoneNumber,
+                UserRole = Role.unknown, // Default role for new signups
+                MaritalStatus = MaritalStatus.unknown,
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            await _userRepository.AddAsync(user);
+            var saved = await _unitOfWork.SaveChangesAsync();
+            if (!saved) return null;
+
+            // Reload user with related data (Gender)
+            var createdUser = await _context.Users
+                .Include(u => u.Gender)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Email == signupDto.Email);
+            if (createdUser == null) return null;
+
+            // Generate JWT token
+            var tokenHandler = new JwtSecurityTokenHandler();
+            var keyString = _config["Jwt:Key"] ?? throw new InvalidOperationException("Missing Jwt:Key configuration.");
+            var key = Encoding.ASCII.GetBytes(keyString);
+
+            var tokenDescriptor = new SecurityTokenDescriptor
+            {
+                Subject = new ClaimsIdentity(new Claim[]
+                {
+                    new Claim(ClaimTypes.NameIdentifier, createdUser.Id.ToString()),
+                    new Claim(ClaimTypes.Name, createdUser.Name ?? ""),
+                }),
+                Expires = DateTime.UtcNow.AddHours(2),
+                SigningCredentials = new SigningCredentials(
+                    new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
+            };
+
+            var token = tokenHandler.CreateToken(tokenDescriptor);
+
+            var userDto = new UserDto
+            {
+                Id = createdUser.Id,
+                Name = createdUser.Name,
+                Email = createdUser.Email,
+                GenderId = createdUser.GenderId,
+                GenderName = createdUser.Gender?.Name,
+                Bio = createdUser.Bio,
+                PhoneNumber = createdUser.PhoneNumber,
+                AlternatePhone = createdUser.AlternatePhone,
+                Address = createdUser.Address,
+                Nationality = createdUser.Nationality,
+                NIDOrPassport = createdUser.NIDOrPassport,
+                UserRole = createdUser.UserRole,
+                MaritalStatus = createdUser.MaritalStatus,
+                EmploymentType = createdUser.EmploymentType,
+                SupervisorId = createdUser.SupervisorId,
+                EmergencyContactName = createdUser.EmergencyContactName,
+                EmergencyContactPhone = createdUser.EmergencyContactPhone,
+                EmergencyRelation = createdUser.EmergencyRelation,
+                IsActive = createdUser.IsActive,
+                JobTitle = createdUser.JobTitle,
+                Department = createdUser.Department,
+                OfficeLocation = createdUser.OfficeLocation,
+                HireDate = createdUser.HireDate,
+                ProbationEndDate = createdUser.ProbationEndDate,
+                Salary = createdUser.Salary,
+                WorkShift = createdUser.WorkShift,
+                CreatedAt = createdUser.CreatedAt
             };
 
             return new AuthResponseDto
