@@ -10,47 +10,13 @@ namespace StaffEdge.DAL.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "Gender",
-                table: "Users");
-
-            migrationBuilder.AddColumn<int>(
-                name: "GenderId",
-                table: "Users",
-                type: "int",
-                nullable: true);
-
-            migrationBuilder.CreateTable(
-                name: "Genders",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Genders", x => x.Id);
-                });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Users_GenderId",
-                table: "Users",
-                column: "GenderId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Genders_Name",
-                table: "Genders",
-                column: "Name",
-                unique: true);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_Users_Genders_GenderId",
-                table: "Users",
-                column: "GenderId",
-                principalTable: "Genders",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Restrict);
+            // This migration is redundant - all operations were already applied in migration 20251029092822_AddGenderAndUserRelation
+            // Making it a no-op migration using conditional SQL
+            migrationBuilder.Sql(@"
+                -- This migration is intentionally empty as all operations were already applied
+                -- in the previous migration 20251029092822_AddGenderAndUserRelation
+                SELECT 1;
+            ");
         }
 
         /// <inheritdoc />
