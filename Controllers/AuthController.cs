@@ -22,5 +22,19 @@ namespace StaffEdge.Controllers
 
             return Ok(response);
         }
+
+        [HttpPost("signup")]
+        public async Task<IActionResult> Signup(SignupDto signupDto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var response = await _authService.Register(signupDto);
+            if (response == null) return BadRequest("Email already exists or registration failed");
+
+            return Ok(response);
+        }
     }
 }
