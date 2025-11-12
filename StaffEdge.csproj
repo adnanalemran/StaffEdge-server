@@ -27,7 +27,6 @@
 
   <ItemGroup>
     <ProjectReference Include="src\StaffEdge.BLL\StaffEdge.BLL.csproj" />
-    <ProjectReference Include="src\StaffEdge.DAL\StaffEdge.DAL.csproj" />
   </ItemGroup>
 
 </Project>

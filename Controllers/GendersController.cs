@@ -1,8 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using StaffEdge.BLL.Services;
-using StaffEdge.DAL.Domain;
+using StaffEdge.BLL.DTO;
+using StaffEdge.BLL.Interface;
 using System.Threading;
-using System.Threading.Tasks;
 
 namespace StaffEdge.Controllers
 {
@@ -10,11 +9,12 @@ namespace StaffEdge.Controllers
     [Route("api/[controller]")]
     public class GendersController : ControllerBase
     {
-        private readonly GenderService _genderService;
-        public GendersController(GenderService genderService) => _genderService = genderService;
+        private readonly IGenderService _genderService;
+        public GendersController(IGenderService genderService) => _genderService = genderService;
 
         [HttpGet]
-        public async Task<IActionResult> GetAll(CancellationToken cancellationToken) => Ok(await _genderService.GetAllAsync(cancellationToken));
+        public async Task<IActionResult> GetAll(CancellationToken cancellationToken) 
+            => Ok(await _genderService.GetAllAsync(cancellationToken));
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
@@ -25,20 +25,19 @@ namespace StaffEdge.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create(Gender gender, CancellationToken cancellationToken)
+        public async Task<IActionResult> Create(CreateGenderDto createGenderDto, CancellationToken cancellationToken)
         {
-            var ok = await _genderService.CreateAsync(gender, cancellationToken);
+            var ok = await _genderService.CreateAsync(createGenderDto, cancellationToken);
             if (!ok) return BadRequest();
-            return Ok(gender);
+            return Ok(createGenderDto);
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, Gender gender, CancellationToken cancellationToken)
+        public async Task<IActionResult> Update(int id, UpdateGenderDto updateGenderDto, CancellationToken cancellationToken)
         {
-            if (id != gender.Id) return BadRequest();
-            var ok = await _genderService.UpdateAsync(gender, cancellationToken);
+            var ok = await _genderService.UpdateAsync(id, updateGenderDto, cancellationToken);
             if (!ok) return BadRequest();
-            return Ok(gender);
+            return Ok();
         }
 
         [HttpDelete("{id}")]

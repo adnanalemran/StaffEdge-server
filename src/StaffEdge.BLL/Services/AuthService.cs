@@ -1,5 +1,7 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
+using StaffEdge.BLL.DTO;
+using StaffEdge.BLL.Interface;
 using StaffEdge.DAL.Interface;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -7,7 +9,7 @@ using System.Text;
 
 namespace StaffEdge.BLL.Services
 {
-    public class AuthService
+    public class AuthService : IAuthService
     {
         private readonly IUserRepository _userRepository;
         private readonly IConfiguration _config;
@@ -18,7 +20,7 @@ namespace StaffEdge.BLL.Services
             _config = config;
         }
 
-        public async Task<BLL.DTO.AuthResponseDto?> Authenticate(string email, string password)
+        public async Task<AuthResponseDto?> Authenticate(string email, string password)
         {
             var user = await _userRepository.GetByEmailAsync(email);
             if (user == null) return null;
@@ -46,7 +48,7 @@ namespace StaffEdge.BLL.Services
 
             var token = tokenHandler.CreateToken(tokenDescriptor);
 
-            var userDto = new BLL.DTO.UserDto
+            var userDto = new UserDto
             {
                 Id = user.Id,
                 Name = user.Name,
@@ -77,7 +79,7 @@ namespace StaffEdge.BLL.Services
                 CreatedAt = user.CreatedAt
             };
 
-            return new BLL.DTO.AuthResponseDto
+            return new AuthResponseDto
             {
                 Token = tokenHandler.WriteToken(token),
                 User = userDto

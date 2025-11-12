@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using StaffEdge.BLL.DTO;
-using StaffEdge.BLL.Services;
+using StaffEdge.BLL.Interface;
 
 namespace StaffEdge.Controllers
 {
@@ -8,8 +8,8 @@ namespace StaffEdge.Controllers
     [Route("api/[controller]")]
     public class AuthController : ControllerBase
     {
-        private readonly AuthService _authService;
-        public AuthController(AuthService authService)
+        private readonly IAuthService _authService;
+        public AuthController(IAuthService authService)
         {
             _authService = authService;
         }

@@ -1,65 +1,59 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using StaffEdge.BLL.Services;
-using StaffEdge.DAL.Domain;
+using StaffEdge.BLL.DTO;
+using StaffEdge.BLL.Interface;
+using System.Threading;
 
 namespace StaffEdge.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-   
- 
-        public class UsersController : ControllerBase
+    public class UsersController : ControllerBase
+    {
+        private readonly IUserService _userService;
+
+        public UsersController(IUserService userService) => _userService = userService;
+
+        [HttpGet]
+        public async Task<IActionResult> GetUsers(CancellationToken cancellationToken) 
+            => Ok(await _userService.GetUsersAsync(cancellationToken));
+
+        [HttpGet("paged")]
+        public async Task<IActionResult> GetUsersPaged([FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken cancellationToken = default)
         {
-            private readonly UserService _userService;
-       
-        public UsersController(UserService userService) => _userService = userService;
+            var result = await _userService.GetUsersPagedAsync(page, pageSize, cancellationToken);
+            return Ok(result);
+        }
 
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetUser(int id, CancellationToken cancellationToken)
+        {
+            var user = await _userService.GetUserByIdAsync(id, cancellationToken);
+            if (user == null) return NotFound();
+            return Ok(user);
+        }
 
-            [HttpGet]
-            public async Task<IActionResult> GetUsers() => Ok(await _userService.GetUsers());
+        [HttpPost]
+        public async Task<IActionResult> CreateUser(CreateUserDto createUserDto, CancellationToken cancellationToken)
+        {
+            var created = await _userService.CreateUserAsync(createUserDto, cancellationToken);
+            if (!created) return BadRequest("User already exists or invalid data");
+            return Ok("User created");
+        }
 
-            [HttpGet("paged")]
-            public async Task<IActionResult> GetUsersPaged([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
-            {
-                var result = await _userService.GetUsersPaged(page, pageSize);
-                return Ok(result);
-            }
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateUser(int id, UpdateUserDto updateUserDto, CancellationToken cancellationToken)
+        {
+            var updated = await _userService.UpdateUserAsync(id, updateUserDto, cancellationToken);
+            if (!updated) return BadRequest("Update failed");
+            return Ok("User updated");
+        }
 
-
-            [HttpGet("{id}")]
-            public async Task<IActionResult> GetUser(int id)
-            {
-                var user = await _userService.GetUserById(id);
-                if (user == null) return NotFound();
-                return Ok(user);
-            }
-
-
-            [HttpPost]
-            public async Task<IActionResult> CreateUser(User user)
-            {
-                var created = await _userService.CreateUser(user);
-                if (!created) return BadRequest("User already exists or invalid data");
-                return Ok("User created");
-            }
-        
-
-            [HttpPut("{id}")]
-            public async Task<IActionResult> UpdateUser(int id, User user)
-            {
-                if (id != user.Id) return BadRequest();
-                var updated = await _userService.UpdateUser(user);
-                if (!updated) return BadRequest("Update failed");
-                return Ok("User updated");
-            }
-
-
-            [HttpDelete("{id}")]
-            public async Task<IActionResult> DeleteUser(int id)
-            {
-                var deleted = await _userService.DeleteUser(id);
-                if (!deleted) return BadRequest("Delete failed");
-                return Ok("User deleted");
-            }
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteUser(int id, CancellationToken cancellationToken)
+        {
+            var deleted = await _userService.DeleteUserAsync(id, cancellationToken);
+            if (!deleted) return BadRequest("Delete failed");
+            return Ok("User deleted");
         }
     }
+}
