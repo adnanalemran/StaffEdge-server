@@ -361,3 +361,17 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# StaffEdge Project Structure
+# ===========================
+# The BLL and DAL projects are located in:
+# - src/StaffEdge.BLL/ (Business Logic Layer)
+# - src/StaffEdge.DAL/ (Data Access Layer)
+# These folders and their source files should be tracked by git.
+# Build artifacts (bin/, obj/) in these folders are correctly ignored above.
+
+# Ensure source files in src/ are tracked
+!src/**/*.cs
+!src/**/*.csproj
+!src/**/*.json
+!src/**/*.config
