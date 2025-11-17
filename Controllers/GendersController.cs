@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StaffEdge.BLL.DTO;
 using StaffEdge.BLL.Interface;
@@ -12,6 +13,7 @@ namespace StaffEdge.Controllers
         private readonly IGenderService _genderService;
         public GendersController(IGenderService genderService) => _genderService = genderService;
 
+        [Authorize]
         [HttpGet]
         public async Task<IActionResult> GetAll(CancellationToken cancellationToken) 
             => Ok(await _genderService.GetAllAsync(cancellationToken));
@@ -24,6 +26,7 @@ namespace StaffEdge.Controllers
             return Ok(gender);
         }
 
+       
         [HttpPost]
         public async Task<IActionResult> Create(CreateGenderDto createGenderDto, CancellationToken cancellationToken)
         {
