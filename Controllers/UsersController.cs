@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using StaffEdge.BLL.DTO;
 using StaffEdge.BLL.Interface;
 using System.Threading;
@@ -12,11 +13,11 @@ namespace StaffEdge.Controllers
         private readonly IUserService _userService;
 
         public UsersController(IUserService userService) => _userService = userService;
-
+        [Authorize]
         [HttpGet]
         public async Task<IActionResult> GetUsers(CancellationToken cancellationToken) 
             => Ok(await _userService.GetUsersAsync(cancellationToken));
-
+        
         [HttpGet("paged")]
         public async Task<IActionResult> GetUsersPaged([FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken cancellationToken = default)
         {
@@ -45,7 +46,7 @@ namespace StaffEdge.Controllers
         {
             var updated = await _userService.UpdateUserAsync(id, updateUserDto, cancellationToken);
             if (!updated) return BadRequest("Update failed");
-            return Ok("User updated");
+            return Ok(updateUserDto);
         }
 
         [HttpDelete("{id}")]
