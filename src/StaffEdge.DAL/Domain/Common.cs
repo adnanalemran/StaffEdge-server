@@ -17,17 +17,17 @@ namespace StaffEdge.DAL.Domain
     }
     public enum EmploymentType
     {
-        FullTime,
-        PartTime,
-        Contract,
-        Intern
+        FullTime = 1,
+        PartTime=2,
+        Contract=3,
+        Intern =4,
     }
     public enum MaritalStatus
     {
-        Single,
-        Married,
-        Divorced,
-        Widowed,
-        unknown
+        Single=1,
+        Married=2,
+        Divorced =3,
+        Widowed =4,
+        unknown = 5
     }
 }
