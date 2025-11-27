@@ -16,14 +16,22 @@ namespace StaffEdge.DAL.Repository
         public UserRepository(AppDbContext context) => _context = context;
 
 
-        public async Task<IEnumerable<User>> GetAllAsync(CancellationToken cancellationToken = default) => await _context.Users.AsNoTracking().ToListAsync(cancellationToken);
+        private IQueryable<User> UsersWithGender(bool asNoTracking = true)
+        {
+            var query = _context.Users.Include(u => u.Gender);
+            return asNoTracking ? query.AsNoTracking() : query;
+        }
+
+        public async Task<IEnumerable<User>> GetAllAsync(CancellationToken cancellationToken = default) =>
+            await UsersWithGender().ToListAsync(cancellationToken);
 
 
-        public async Task<User?> GetByIdAsync(int id, CancellationToken cancellationToken = default) => await _context.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == id, cancellationToken);
+        public async Task<User?> GetByIdAsync(int id, CancellationToken cancellationToken = default) =>
+            await UsersWithGender().SingleOrDefaultAsync(u => u.Id == id, cancellationToken);
 
 
         public async Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken = default) =>
-        await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
+            await UsersWithGender().FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
 
 
         public async Task AddAsync(User user, CancellationToken cancellationToken = default) => await _context.Users.AddAsync(user, cancellationToken);
@@ -47,7 +55,7 @@ namespace StaffEdge.DAL.Repository
         {
             if (page < 1) page = 1;
             if (pageSize < 1) pageSize = 10;
-            var query = _context.Users.AsNoTracking();
+            var query = UsersWithGender();
             var total = await query.CountAsync(cancellationToken);
             var items = await query
                 .Skip((page - 1) * pageSize)

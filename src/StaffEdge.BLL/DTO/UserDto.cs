@@ -17,7 +17,9 @@ namespace StaffEdge.BLL.DTO
         public string? Nationality { get; set; }
         public string? NIDOrPassport { get; set; }
         public Role UserRole { get; set; }
+        public string UserRoleName => UserRole.ToString();
         public MaritalStatus MaritalStatus { get; set; }
+        public string MaritalStatusName => MaritalStatus.ToString();
         public EmploymentType? EmploymentType { get; set; }
         public int? SupervisorId { get; set; }
         public string? EmergencyContactName { get; set; }
