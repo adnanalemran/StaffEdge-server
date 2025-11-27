@@ -20,9 +20,6 @@ namespace StaffEdge.DAL.Domain
 
         [Required(ErrorMessage = "Please Enter Password.")]
         public string Password { get; set; } = string.Empty;
-
-
-
         public int? GenderId { get; set; }
         public Gender? Gender { get; set; }
         public string? Bio { get; set; }

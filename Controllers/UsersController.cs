@@ -46,7 +46,7 @@ namespace StaffEdge.Controllers
         {
             var updated = await _userService.UpdateUserAsync(id, updateUserDto, cancellationToken);
             if (!updated) return BadRequest("Update failed");
-            return Ok("User updated");
+            return Ok(updateUserDto);
         }
 
         [HttpDelete("{id}")]
