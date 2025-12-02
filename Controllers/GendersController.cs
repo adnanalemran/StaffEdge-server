@@ -43,7 +43,18 @@ namespace StaffEdge.Controllers
             return Ok();
         }
 
-        [HttpDelete("{id}")]
+        [HttpPut("status/{id}")]
+        public async Task<IActionResult> ToggleStatus(int id, CancellationToken cancellationToken)
+        {
+            var result = await _genderService.ToggleStatusAsync(id, cancellationToken);
+            if(!result) return BadRequest();
+
+            return Ok(new { message = "Update !"});
+
+        }
+
+
+            [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
         {
             var ok = await _genderService.DeleteAsync(id, cancellationToken);

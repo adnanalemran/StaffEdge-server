@@ -10,6 +10,7 @@ namespace StaffEdge.BLL.Interface
         Task<bool> CreateAsync(CreateGenderDto createGenderDto, CancellationToken cancellationToken = default);
         Task<bool> UpdateAsync(int id, UpdateGenderDto updateGenderDto, CancellationToken cancellationToken = default);
         Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default);
+        Task<bool> ToggleStatusAsync(int id, CancellationToken cancellationToken = default);
     }
 }
 

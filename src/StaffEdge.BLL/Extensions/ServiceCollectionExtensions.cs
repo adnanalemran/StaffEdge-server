@@ -23,6 +23,8 @@ namespace StaffEdge.BLL.Extensions
             // Register DAL repositories
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IGenderRepository, GenderRepository>();
+            services.AddScoped<IGenderRepository, GenderRepository>();
+
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
             // Register BLL services

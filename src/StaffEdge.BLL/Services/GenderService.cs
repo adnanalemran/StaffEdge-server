@@ -3,6 +3,7 @@ using StaffEdge.BLL.Interface;
 using StaffEdge.DAL.Domain;
 using StaffEdge.DAL.Interface;
 using System.Threading;
+using System.Linq;
 
 namespace StaffEdge.BLL.Services
 {
@@ -58,6 +59,26 @@ namespace StaffEdge.BLL.Services
             await _genderRepository.DeleteAsync(id, cancellationToken);
             return await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
+        public async Task<bool> ToggleStatusAsync(int id, CancellationToken cancellationToken = default)
+        {
+            var gender =await _genderRepository.GetByIdAsync(id, cancellationToken);
+
+           
+            if (gender.IsActive == true)
+            {
+                gender.IsActive = false;
+            }
+            else
+            {
+                gender.IsActive = true;
+            }
+                 
+            await _genderRepository.UpdateAsync(gender, cancellationToken);
+            return await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        
+
+
 
         private static GenderDto MapToDto(Gender gender)
         {
