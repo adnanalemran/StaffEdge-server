@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using StaffEdge.DAL.Data;
 using StaffEdge.DAL.Domain;
+using StaffEdge.DAL.Interface;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,16 +10,21 @@ using System.Threading.Tasks;
 
 namespace StaffEdge.DAL.Repository
 {
-    public class WorkdayRepository
+    public class WorkdayRepository : IWorkdayRepository
     {
         private readonly AppDbContext _context;
         public WorkdayRepository(AppDbContext context) => _context = context;
 
         public async Task<IEnumerable<WorkDay>> GetAllAsync(CancellationToken cancellationToken = default)
-            => await _context.Set<WorkDay>().AsNoTracking().OrderBy(w => w.Name).ToListAsync(cancellationToken);
+            => await _context.Set<WorkDay>()
+                             .AsNoTracking()
+                             .OrderBy(w => w.Name)
+                             .ToListAsync(cancellationToken);
 
         public async Task<WorkDay?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
-            => await _context.Set<WorkDay>().AsNoTracking().SingleOrDefaultAsync(w => w.Id == id, cancellationToken);
+            => await _context.Set<WorkDay>()
+                             .AsNoTracking()
+                             .SingleOrDefaultAsync(w => w.Id == id, cancellationToken);
 
         public async Task AddAsync(WorkDay workDay, CancellationToken cancellationToken = default)
             => await _context.Set<WorkDay>().AddAsync(workDay, cancellationToken);
@@ -31,12 +37,11 @@ namespace StaffEdge.DAL.Repository
 
         public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
         {
-            var workDay = await  GetByIdAsync(id, cancellationToken);
-          if (workDay != null) _context.Set<WorkDay>().Remove(workDay);
+            var workDay = await GetByIdAsync(id, cancellationToken);
+            if (workDay != null)
+            {
+                _context.Set<WorkDay>().Remove(workDay);
+            }
         }
-
-
-     
-
     }
 }

@@ -23,7 +23,7 @@ namespace StaffEdge.BLL.Extensions
             // Register DAL repositories
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IGenderRepository, GenderRepository>();
-            services.AddScoped<IGenderRepository, GenderRepository>();
+            services.AddScoped<IWorkdayRepository, WorkdayRepository>();
 
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
@@ -31,6 +31,7 @@ namespace StaffEdge.BLL.Extensions
             services.AddScoped<IAuthService, AuthService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IGenderService, GenderService>();
+            services.AddScoped<IWorkDayService, WorkdayService>();
 
             return services;
         }
