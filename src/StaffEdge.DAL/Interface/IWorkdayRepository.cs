@@ -14,5 +14,6 @@ namespace StaffEdge.DAL.Interface
         Task AddAsync(WorkDay gender, CancellationToken cancellationToken = default);
         Task UpdateAsync(WorkDay gender, CancellationToken cancellationToken = default);
         Task DeleteAsync(int id, CancellationToken cancellationToken = default);
+        Task<bool> CreateAsync(WorkDay workdayDto, CancellationToken cancellationToken = default);
     }
 }

@@ -31,11 +31,12 @@ namespace StaffEdge.DAL.Repository
 
         public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
         {
-            var workDay = await _context.Genders.FindAsync(new object?[] { id }, cancellationToken);
-            if (workDay != null)
-            {
-                _context.Genders.Remove(workDay);
-            }
+            var workDay = await  GetByIdAsync(id, cancellationToken);
+          if (workDay != null) _context.Set<WorkDay>().Remove(workDay);
         }
+
+
+     
+
     }
 }

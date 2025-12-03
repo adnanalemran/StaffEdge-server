@@ -16,7 +16,7 @@ namespace StaffEdge.DAL.Data
         public DbSet<User> Users => Set<User>();
         public DbSet<Gender> Genders => Set<Gender>();
 
-        public object WorkDay { get; internal set; }
+        public DbSet<WorkDay> WorkDays => Set<WorkDay>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace StaffEdge.BLL.DTO
 {
-    public class Workday
+    public class WorkdayDto
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;

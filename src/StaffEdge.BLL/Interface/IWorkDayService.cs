@@ -7,10 +7,10 @@ using System.Threading.Tasks;
 
 namespace StaffEdge.BLL.Interface
 {
-    public interface IWorkService
+    public interface IWorkDayService
     {
-        Task<IEnumerable<Workday>> GetAllAsync(CancellationToken cancellationToken = default);
-        Task<Workday?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
+        Task<IEnumerable<WorkdayDto>> GetAllAsync(CancellationToken cancellationToken = default);
+        Task<WorkdayDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
         Task<bool> CreateAsync(CreateGenderDto createGenderDto, CancellationToken cancellationToken = default);
         Task<bool> UpdateAsync(int id, UpdateGenderDto updateGenderDto, CancellationToken cancellationToken = default);
         Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default);

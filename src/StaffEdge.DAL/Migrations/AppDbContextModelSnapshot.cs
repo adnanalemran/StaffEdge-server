@@ -151,6 +151,27 @@ namespace StaffEdge.DAL.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("StaffEdge.DAL.Domain.WorkDay", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("WorkDays");
+                });
+
             modelBuilder.Entity("StaffEdge.DAL.Domain.User", b =>
                 {
                     b.HasOne("StaffEdge.DAL.Domain.Gender", "Gender")
