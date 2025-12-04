@@ -13,7 +13,7 @@ namespace StaffEdge.Controllers
         private readonly IGenderService _genderService;
         public GendersController(IGenderService genderService) => _genderService = genderService;
 
-        [Authorize]
+        //[Authorize]
         [HttpGet]
         public async Task<IActionResult> GetAll(CancellationToken cancellationToken) 
             => Ok(await _genderService.GetAllAsync(cancellationToken));

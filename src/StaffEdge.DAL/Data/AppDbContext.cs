@@ -17,6 +17,7 @@ namespace StaffEdge.DAL.Data
         public DbSet<Gender> Genders => Set<Gender>();
 
         public DbSet<WorkDay> WorkDays => Set<WorkDay>();
+        public DbSet<Holiday> Holidays => Set<Holiday>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

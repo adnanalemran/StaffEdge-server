@@ -13,7 +13,7 @@ namespace StaffEdge.Controllers
 
         public WorkDayController(IWorkDayService workdayservice) => _workDayService = workdayservice;
 
-        [Authorize]
+      
         [HttpGet]
         public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
             => Ok(await _workDayService.GetAllAsync(cancellationToken));
