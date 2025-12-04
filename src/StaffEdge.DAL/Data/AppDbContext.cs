@@ -15,6 +15,10 @@ namespace StaffEdge.DAL.Data
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
         public DbSet<User> Users => Set<User>();
         public DbSet<Gender> Genders => Set<Gender>();
+
+        public DbSet<WorkDay> WorkDays => Set<WorkDay>();
+        public DbSet<Holiday> Holidays => Set<Holiday>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

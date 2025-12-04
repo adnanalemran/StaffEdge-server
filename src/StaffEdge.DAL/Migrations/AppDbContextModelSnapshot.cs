@@ -46,6 +46,36 @@ namespace StaffEdge.DAL.Migrations
                     b.ToTable("Genders");
                 });
 
+            modelBuilder.Entity("StaffEdge.DAL.Domain.Holiday", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DateEnd")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DateStart")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Holidays");
+                });
+
             modelBuilder.Entity("StaffEdge.DAL.Domain.User", b =>
                 {
                     b.Property<int>("Id")
@@ -149,6 +179,27 @@ namespace StaffEdge.DAL.Migrations
                     b.HasIndex("GenderId");
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("StaffEdge.DAL.Domain.WorkDay", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("WorkDays");
                 });
 
             modelBuilder.Entity("StaffEdge.DAL.Domain.User", b =>
