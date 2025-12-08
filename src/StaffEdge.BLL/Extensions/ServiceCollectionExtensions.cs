@@ -33,7 +33,7 @@ namespace StaffEdge.BLL.Extensions
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IGenderService, GenderService>();
             services.AddScoped<IWorkDayService, WorkdayService>();
-            services.AddScoped<IHolidayService, HolidayService>();
+            services.AddScoped<IHolydayService, HolidayService>();
 
             return services;
         }

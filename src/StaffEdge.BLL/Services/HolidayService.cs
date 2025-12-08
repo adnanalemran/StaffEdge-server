@@ -1,4 +1,5 @@
 ﻿using StaffEdge.BLL.DTO;
+using StaffEdge.BLL.Interface;
 using StaffEdge.DAL.Domain;
 using StaffEdge.DAL.Interface;
 using StaffEdge.DAL.Repository;
@@ -12,7 +13,7 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace StaffEdge.BLL.Services
 {
-    public class HolidayService : IHolidayService
+    public class HolidayService : IHolydayService
     {
         private readonly IHolidayRepository _holidayRepository;
         private readonly IUnitOfWork _unitOfWork;
@@ -29,8 +30,8 @@ namespace StaffEdge.BLL.Services
                 var holiday = new Holiday
                 {
                     Name = holidayDto.Name,
-                    DateStart = holidayDto.DateStart,
-                    DateEnd = holidayDto.DateEnd,
+                    Date = holidayDto.Date,
+                    Description = holidayDto.Description,
                     IsActive = holidayDto.IsActive
                 };
 
@@ -56,8 +57,8 @@ namespace StaffEdge.BLL.Services
             return data.Select(h => new HolidayDto
             {
                 Name = h.Name,
-                DateStart = h.DateStart,
-                DateEnd = h.DateEnd,
+                Date = h.Date,
+                Description = h.Description,
                 IsActive = h.IsActive,
                 Id = h.Id
             });
@@ -70,8 +71,8 @@ namespace StaffEdge.BLL.Services
 
             return new  HolidayDto { 
                 Name = data.Name,
-                DateStart = data.DateStart,
-                DateEnd = data.DateEnd,
+                Date = data.Date,
+                Description = data.Description,
                 IsActive = data.IsActive,
                 Id = data.Id
             };
@@ -101,17 +102,17 @@ namespace StaffEdge.BLL.Services
         }
 
 
-        public async Task<bool> UpdateAsync(int id, HolidayDto updateGenderDto, CancellationToken cancellationToken = default)
+        public async Task<bool> UpdateAsync(int id, HolidayDto holidayDto, CancellationToken cancellationToken = default)
         {
             var data = await _holidayRepository.Get(data => data.Id == id);
 
             if (data == null) return false;
 
             // Full update based on incoming DTO
-            data.Name = updateGenderDto.Name;
-            data.DateStart = updateGenderDto.DateStart;
-            data.DateEnd = updateGenderDto.DateEnd;
-            data.IsActive = updateGenderDto.IsActive;
+            data.Name = holidayDto.Name;
+            data.Date = holidayDto.Date;
+            data.Description = holidayDto.Description;
+            data.IsActive = holidayDto.IsActive;
 
             await _holidayRepository.UpdateAsync(data, cancellationToken);
             return await _unitOfWork.SaveChangesAsync(cancellationToken);

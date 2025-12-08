@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using StaffEdge.BLL.DTO;
+using StaffEdge.BLL.Interface;
 using StaffEdge.BLL.Services;
 
 namespace StaffEdge.Controllers
@@ -9,8 +10,8 @@ namespace StaffEdge.Controllers
     [ApiController]
     public class HolidayController : ControllerBase
     {
-        private readonly IHolidayService _holidayService;
-        public HolidayController(IHolidayService holidayService)
+        private readonly IHolydayService _holidayService;
+        public HolidayController(IHolydayService holidayService)
         {
             _holidayService = holidayService;
         }
