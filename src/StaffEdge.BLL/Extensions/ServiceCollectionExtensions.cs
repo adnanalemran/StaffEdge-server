@@ -25,6 +25,7 @@ namespace StaffEdge.BLL.Extensions
             services.AddScoped<IGenderRepository, GenderRepository>();
             services.AddScoped<IWorkdayRepository, WorkdayRepository>();
             services.AddScoped<IHolidayRepository, HolidayRepository>();
+            services.AddScoped<IDepartmentRepository, DepartmentRepository>();
 
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
@@ -34,6 +35,7 @@ namespace StaffEdge.BLL.Extensions
             services.AddScoped<IGenderService, GenderService>();
             services.AddScoped<IWorkDayService, WorkdayService>();
             services.AddScoped<IHolydayService, HolidayService>();
+            services.AddScoped<IDepartmentService, DepartmentService>();
 
             return services;
         }
