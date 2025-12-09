@@ -31,12 +31,16 @@ namespace StaffEdge.DAL.Repository
             await dbSet.AddAsync(entity);
             await Save();
         }
-        public async Task<T> Get(Expression<Func<T, bool>>? filter = null)
+        public async Task<T> Get(Expression<Func<T, bool>>? filter = null, Func<IQueryable<T>, IQueryable<T>>? include = null)
         {
             IQueryable<T> query = dbSet;
             if (filter != null)
             {
                 query = query.Where(filter);
+            }
+            if (include != null)
+            {
+                query = include(query);
             }
             return await query.FirstOrDefaultAsync();
         }

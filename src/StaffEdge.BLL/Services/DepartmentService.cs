@@ -17,10 +17,12 @@ namespace StaffEdge.BLL.Services
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IDepartmentRepository _departmentRepository;
-        public DepartmentService(IDepartmentRepository departmentRepository, IUnitOfWork unitOfWork)
+        private readonly IUserRepository _userRepository;
+        public DepartmentService(IDepartmentRepository departmentRepository, IUnitOfWork unitOfWork, IUserRepository userRepository)
         {
             _unitOfWork = unitOfWork;
             _departmentRepository = departmentRepository;
+            _userRepository = userRepository;
         }
 
         public async Task<bool> CreateAsync(DepartmentDto departmentDto, CancellationToken cancellationToken = default)
@@ -37,7 +39,7 @@ namespace StaffEdge.BLL.Services
                 };
 
                 await _departmentRepository.Create(data);
-                return true;
+                return await _unitOfWork.SaveChangesAsync(cancellationToken);
             }
             catch (Exception)
             {
@@ -50,20 +52,32 @@ namespace StaffEdge.BLL.Services
             var department = await _departmentRepository.Get(d => d.Id == id);
             if (department == null) return false;
             await _departmentRepository.Remove(department);
-            return true;
+            return await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         }
 
         public async Task<IEnumerable<DepartmentDto>> GetAllAsync(CancellationToken cancellationToken = default)
         {
             var departments = await _departmentRepository.GetAll();
-            var departmentDtos = departments.Select(d => new DepartmentDto
+            var departmentDtos = new List<DepartmentDto>();
+            foreach (var d in departments)
             {
-                Name = d.Name,
-                Description = d.Description,
-                IsActive = d.IsActive,
-                ManagerId = d.ManagerId
-            });
+                User? manager = null;
+                if (d.ManagerId != 0)
+                {
+                    manager = await _userRepository.GetByIdAsync(d.ManagerId);
+                }
+
+                departmentDtos.Add(new DepartmentDto
+                {
+                    Name = d.Name,
+                    Description = d.Description,
+                    IsActive = d.IsActive,
+                    ManagerId = d.ManagerId,
+                    Manager = manager == null ? null : new StaffEdge.BLL.DTO.ManagerDto { Id = manager.Id, Name = manager.Name }
+                });
+            }
+
             return departmentDtos;
         }
 
@@ -71,12 +85,18 @@ namespace StaffEdge.BLL.Services
         {
             var dept = await _departmentRepository.Get(d => d.Id == id);
             if (dept == null) return null;
+            User? manager = null;
+            if (dept.ManagerId != 0)
+            {
+                manager = await _userRepository.GetByIdAsync(dept.ManagerId);
+            }
             return new DepartmentDto
             {
                 Name = dept.Name,
                 Description = dept.Description,
                 IsActive = dept.IsActive,
-                ManagerId = dept.ManagerId
+                ManagerId = dept.ManagerId,
+                Manager = manager == null ? null : new StaffEdge.BLL.DTO.ManagerDto { Id = manager.Id, Name = manager.Name }
             };
         }
 

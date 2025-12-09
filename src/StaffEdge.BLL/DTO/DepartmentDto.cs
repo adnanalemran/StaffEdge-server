@@ -1,18 +1,22 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using StaffEdge.DAL.Domain;
 
 namespace StaffEdge.BLL.DTO
 {
+    public class ManagerDto
+    {
+        public int Id { get; set; }
+        public string? Name { get; set; }
+    }
+
     public class DepartmentDto
     {
+        public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public bool IsActive { get; set; }
         public int ManagerId { get; set; }
-
+        public ManagerDto? Manager { get; set; }
 
     }
 }
