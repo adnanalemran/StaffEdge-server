@@ -59,6 +59,34 @@ namespace ServerSide.Controllers
             if (!deleted) return NotFound(new { message = "User not found" });
             return Ok(new { message = "User deleted successfully" });
         }
+
+        /// <summary>
+        /// Invite a new user to join the team by sending them an email invitation with login credentials
+        /// </summary>
+        [HttpPost("invite")]
+        public async Task<IActionResult> InviteUser([FromBody] InviteUserDto inviteUserDto, CancellationToken cancellationToken)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var (success, generatedPassword, errorMessage) = await _userService.InviteUserAsync(inviteUserDto, cancellationToken);
+
+            if (!success)
+            {
+                return BadRequest(new { message = errorMessage ?? "Failed to invite user" });
+            }
+
+            // Return success response (password is sent via email, but also returned for admin reference)
+            return Ok(new 
+            { 
+                message = "User invited successfully. Invitation email sent.",
+                email = inviteUserDto.Email,
+                roleId = inviteUserDto.RoleId,
+                generatedPassword = generatedPassword // Include password in response for admin reference
+            });
+        }
     }
 }
 
