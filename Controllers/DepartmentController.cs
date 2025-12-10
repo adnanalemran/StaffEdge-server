@@ -1,9 +1,9 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using StaffEdge.BLL.Interface;
-using StaffEdge.BLL.DTO;
+using ServerSide.BLL.Interface;
+using ServerSide.BLL.DTO;
 
-namespace StaffEdge.Controllers
+namespace ServerSide.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
@@ -62,3 +62,4 @@ namespace StaffEdge.Controllers
         }
     }
 }
+

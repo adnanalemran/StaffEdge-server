@@ -3,8 +3,8 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.ResponseCompression;
 using System.IO.Compression;
 using Scalar.AspNetCore;
-using StaffEdge.BLL.Extensions;
-using StaffEdge.Middleware;
+using ServerSide.BLL.Extensions;
+using ServerSide.Middleware;
 using System;
 using System.Text;
 
@@ -96,7 +96,7 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference(options =>
     {
         options
-            .WithTitle("StaffEdge API")
+            .WithTitle("ServerSide API")
             .WithDefaultHttpClient(ScalarTarget.CSharp, ScalarClient.HttpClient);
     });
     
@@ -115,4 +115,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
 

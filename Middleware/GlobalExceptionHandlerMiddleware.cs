@@ -5,7 +5,7 @@ using System.Net;
 using System.Text.Json;
 using System.Threading.Tasks;
 
-namespace StaffEdge.Middleware
+namespace ServerSide.Middleware
 {
     /// <summary>
     /// Global exception handling middleware to catch and log unhandled exceptions
@@ -70,3 +70,4 @@ namespace StaffEdge.Middleware
         }
     }
 }
+
