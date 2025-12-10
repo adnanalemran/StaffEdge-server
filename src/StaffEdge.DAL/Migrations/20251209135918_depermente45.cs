@@ -5,7 +5,7 @@
 namespace StaffEdge.DAL.Migrations
 {
     /// <inheritdoc />
-    public partial class depermente45 : Migration
+    public partial class FixDepartmentColumnNames : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

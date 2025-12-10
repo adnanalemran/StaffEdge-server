@@ -1,10 +1,11 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <DefaultItemExcludes>$(DefaultItemExcludes);src\**\*</DefaultItemExcludes>
+    <UserSecretsId>69e6e687-34cb-4791-870e-8d6544ee8b94</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

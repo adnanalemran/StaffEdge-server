@@ -5,7 +5,7 @@
 namespace StaffEdge.DAL.Migrations
 {
     /// <inheritdoc />
-    public partial class weekdays : Migration
+    public partial class CreateWorkDaysTable : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

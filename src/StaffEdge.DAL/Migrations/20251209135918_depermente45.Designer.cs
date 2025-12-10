@@ -12,8 +12,8 @@ using StaffEdge.DAL.Data;
 namespace StaffEdge.DAL.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20251209135918_depermente45")]
-    partial class depermente45
+    [Migration("20251209135918_FixDepartmentColumnNames")]
+    partial class FixDepartmentColumnNames
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

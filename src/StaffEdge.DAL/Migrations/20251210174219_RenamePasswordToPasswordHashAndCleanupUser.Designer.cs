@@ -12,8 +12,8 @@ using StaffEdge.DAL.Data;
 namespace StaffEdge.DAL.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20251209135421_depermente")]
-    partial class depermente
+    [Migration("20251210174219_RenamePasswordToPasswordHashAndCleanupUser")]
+    partial class RenamePasswordToPasswordHashAndCleanupUser
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -40,18 +40,20 @@ namespace StaffEdge.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("ManagerId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<bool>("isActive")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("managerId")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
+
+                    b.HasIndex("ManagerId");
 
                     b.ToTable("Department");
                 });
@@ -168,9 +170,6 @@ namespace StaffEdge.DAL.Migrations
                     b.Property<int>("MaritalStatus")
                         .HasColumnType("int");
 
-                    b.Property<int>("MyProperty")
-                        .HasColumnType("int");
-
                     b.Property<string>("NIDOrPassport")
                         .HasColumnType("nvarchar(max)");
 
@@ -183,7 +182,7 @@ namespace StaffEdge.DAL.Migrations
                     b.Property<string>("OfficeLocation")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Password")
+                    b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -235,6 +234,17 @@ namespace StaffEdge.DAL.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("WorkDays");
+                });
+
+            modelBuilder.Entity("StaffEdge.DAL.Domain.Department", b =>
+                {
+                    b.HasOne("StaffEdge.DAL.Domain.User", "Manager")
+                        .WithMany()
+                        .HasForeignKey("ManagerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Manager");
                 });
 
             modelBuilder.Entity("StaffEdge.DAL.Domain.User", b =>

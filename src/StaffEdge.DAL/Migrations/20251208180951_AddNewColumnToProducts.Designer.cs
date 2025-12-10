@@ -12,8 +12,8 @@ using StaffEdge.DAL.Data;
 namespace StaffEdge.DAL.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20251208180951_AddNewColumnToProducts")]
-    partial class AddNewColumnToProducts
+    [Migration("20251208180951_UpdateHolidayTable")]
+    partial class UpdateHolidayTable
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

@@ -50,9 +50,15 @@ namespace StaffEdge.DAL.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("IsActive");
+
                     b.HasIndex("ManagerId");
 
-                    b.ToTable("Department");
+                    b.HasIndex("Name");
+
+                    b.HasIndex("IsActive", "Name");
+
+                    b.ToTable("Departments");
                 });
 
             modelBuilder.Entity("StaffEdge.DAL.Domain.Gender", b =>
@@ -72,6 +78,8 @@ namespace StaffEdge.DAL.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IsActive");
 
                     b.HasIndex("Name")
                         .IsUnique();
@@ -107,6 +115,14 @@ namespace StaffEdge.DAL.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("Date");
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("Date", "IsActive");
+
                     b.ToTable("Holidays");
                 });
 
@@ -133,8 +149,8 @@ namespace StaffEdge.DAL.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Department")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int?>("DepartmentId")
+                        .HasColumnType("int");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -167,9 +183,6 @@ namespace StaffEdge.DAL.Migrations
                     b.Property<int>("MaritalStatus")
                         .HasColumnType("int");
 
-                    b.Property<int>("MyProperty")
-                        .HasColumnType("int");
-
                     b.Property<string>("NIDOrPassport")
                         .HasColumnType("nvarchar(max)");
 
@@ -182,7 +195,7 @@ namespace StaffEdge.DAL.Migrations
                     b.Property<string>("OfficeLocation")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Password")
+                    b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -207,10 +220,22 @@ namespace StaffEdge.DAL.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("DepartmentId");
+
                     b.HasIndex("Email")
                         .IsUnique();
 
                     b.HasIndex("GenderId");
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("UserRole");
+
+                    b.HasIndex("DepartmentId", "IsActive");
+
+                    b.HasIndex("UserRole", "IsActive");
 
                     b.ToTable("Users");
                 });
@@ -233,6 +258,10 @@ namespace StaffEdge.DAL.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("Name");
+
                     b.ToTable("WorkDays");
                 });
 
@@ -249,12 +278,24 @@ namespace StaffEdge.DAL.Migrations
 
             modelBuilder.Entity("StaffEdge.DAL.Domain.User", b =>
                 {
+                    b.HasOne("StaffEdge.DAL.Domain.Department", "Department")
+                        .WithMany("Employees")
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("StaffEdge.DAL.Domain.Gender", "Gender")
                         .WithMany()
                         .HasForeignKey("GenderId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.Navigation("Department");
+
                     b.Navigation("Gender");
+                });
+
+            modelBuilder.Entity("StaffEdge.DAL.Domain.Department", b =>
+                {
+                    b.Navigation("Employees");
                 });
 #pragma warning restore 612, 618
         }

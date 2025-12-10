@@ -27,7 +27,8 @@ namespace StaffEdge.BLL.DTO
         public string? EmergencyRelation { get; set; }
         public bool IsActive { get; set; }
         public string? JobTitle { get; set; }
-        public string? Department { get; set; }
+        public int? DepartmentId { get; set; }
+        public string? DepartmentName { get; set; }
         public string? OfficeLocation { get; set; }
         public DateTime? HireDate { get; set; }
         public DateTime? ProbationEndDate { get; set; }

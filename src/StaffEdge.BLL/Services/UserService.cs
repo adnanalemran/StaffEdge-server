@@ -57,7 +57,7 @@ namespace StaffEdge.BLL.Services
             {
                 Name = createUserDto.Name,
                 Email = createUserDto.Email,
-                Password = BCrypt.Net.BCrypt.HashPassword(createUserDto.Password),
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(createUserDto.Password),
                 GenderId = createUserDto.GenderId,
                 Bio = createUserDto.Bio,
                 PhoneNumber = createUserDto.PhoneNumber,
@@ -74,7 +74,7 @@ namespace StaffEdge.BLL.Services
                 EmergencyRelation = createUserDto.EmergencyRelation,
                 IsActive = createUserDto.IsActive,
                 JobTitle = createUserDto.JobTitle,
-                Department = createUserDto.Department,
+                DepartmentId = createUserDto.DepartmentId,
                 OfficeLocation = createUserDto.OfficeLocation,
                 HireDate = createUserDto.HireDate,
                 ProbationEndDate = createUserDto.ProbationEndDate,
@@ -95,7 +95,7 @@ namespace StaffEdge.BLL.Services
 
             if (!string.IsNullOrEmpty(updateUserDto.Name)) user.Name = updateUserDto.Name;
             if (!string.IsNullOrEmpty(updateUserDto.Email)) user.Email = updateUserDto.Email;
-            if (!string.IsNullOrEmpty(updateUserDto.Password)) user.Password = BCrypt.Net.BCrypt.HashPassword(updateUserDto.Password);
+            if (!string.IsNullOrEmpty(updateUserDto.Password)) user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(updateUserDto.Password);
             if (updateUserDto.GenderId.HasValue) user.GenderId = updateUserDto.GenderId;
             if (updateUserDto.Bio != null) user.Bio = updateUserDto.Bio;
             if (updateUserDto.PhoneNumber != null) user.PhoneNumber = updateUserDto.PhoneNumber;
@@ -112,7 +112,7 @@ namespace StaffEdge.BLL.Services
             if (updateUserDto.EmergencyRelation != null) user.EmergencyRelation = updateUserDto.EmergencyRelation;
             if (updateUserDto.IsActive.HasValue) user.IsActive = updateUserDto.IsActive.Value;
             if (updateUserDto.JobTitle != null) user.JobTitle = updateUserDto.JobTitle;
-            if (updateUserDto.Department != null) user.Department = updateUserDto.Department;
+            if (updateUserDto.DepartmentId.HasValue) user.DepartmentId = updateUserDto.DepartmentId;
             if (updateUserDto.OfficeLocation != null) user.OfficeLocation = updateUserDto.OfficeLocation;
             if (updateUserDto.HireDate.HasValue) user.HireDate = updateUserDto.HireDate;
             if (updateUserDto.ProbationEndDate.HasValue) user.ProbationEndDate = updateUserDto.ProbationEndDate;
@@ -154,7 +154,8 @@ namespace StaffEdge.BLL.Services
                 EmergencyRelation = user.EmergencyRelation,
                 IsActive = user.IsActive,
                 JobTitle = user.JobTitle,
-                Department = user.Department,
+                DepartmentId = user.DepartmentId,
+                DepartmentName = user.Department?.Name,
                 OfficeLocation = user.OfficeLocation,
                 HireDate = user.HireDate,
                 ProbationEndDate = user.ProbationEndDate,

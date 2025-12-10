@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace StaffEdge.DAL.Migrations
 {
     /// <inheritdoc />
-    public partial class deperment : Migration
+    public partial class CreateDepartmentTable : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

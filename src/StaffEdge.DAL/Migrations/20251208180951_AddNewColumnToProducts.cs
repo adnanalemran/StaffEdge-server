@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace StaffEdge.DAL.Migrations
 {
     /// <inheritdoc />
-    public partial class AddNewColumnToProducts : Migration
+    public partial class UpdateHolidayTable : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

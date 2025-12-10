@@ -12,8 +12,8 @@ using StaffEdge.DAL.Data;
 namespace StaffEdge.DAL.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20251203111450_[weekdays]")]
-    partial class weekdays
+    [Migration("20251203111450_CreateWorkDaysTable")]
+    partial class CreateWorkDaysTable
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

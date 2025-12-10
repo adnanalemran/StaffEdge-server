@@ -31,12 +31,13 @@ namespace StaffEdge.BLL.Services
         {
             var user = await _context.Users
                 .Include(u => u.Gender)
+                .Include(u => u.Department)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(u => u.Email == email);
             if (user == null) return null;
 
-            // Verify password
-            if (!BCrypt.Net.BCrypt.Verify(password, user.Password)) return null;
+            // Verify password against hash
+            if (!BCrypt.Net.BCrypt.Verify(password, user.PasswordHash)) return null;
 
             // Create JWT
             var tokenHandler = new JwtSecurityTokenHandler();
@@ -80,7 +81,8 @@ namespace StaffEdge.BLL.Services
                 EmergencyRelation = user.EmergencyRelation,
                 IsActive = user.IsActive,
                 JobTitle = user.JobTitle,
-                Department = user.Department,
+                DepartmentId = user.DepartmentId,
+                DepartmentName = user.Department?.Name,
                 OfficeLocation = user.OfficeLocation,
                 HireDate = user.HireDate,
                 ProbationEndDate = user.ProbationEndDate,
@@ -102,12 +104,12 @@ namespace StaffEdge.BLL.Services
             var existingUser = await _userRepository.GetByEmailAsync(signupDto.Email);
             if (existingUser != null) return null;
 
-            // Create new user
+            // Create new user with hashed password
             var user = new User
             {
                 Name = signupDto.Name,
                 Email = signupDto.Email,
-                Password = BCrypt.Net.BCrypt.HashPassword(signupDto.Password),
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(signupDto.Password),
                 GenderId = signupDto.GenderId,
                 PhoneNumber = signupDto.PhoneNumber,
                 UserRole = Role.unknown, // Default role for new signups
@@ -120,9 +122,10 @@ namespace StaffEdge.BLL.Services
             var saved = await _unitOfWork.SaveChangesAsync();
             if (!saved) return null;
 
-            // Reload user with related data (Gender)
+            // Reload user with related data (Gender, Department)
             var createdUser = await _context.Users
                 .Include(u => u.Gender)
+                .Include(u => u.Department)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(u => u.Email == signupDto.Email);
             if (createdUser == null) return null;
@@ -168,7 +171,8 @@ namespace StaffEdge.BLL.Services
                 EmergencyRelation = createdUser.EmergencyRelation,
                 IsActive = createdUser.IsActive,
                 JobTitle = createdUser.JobTitle,
-                Department = createdUser.Department,
+                DepartmentId = createdUser.DepartmentId,
+                DepartmentName = createdUser.Department?.Name,
                 OfficeLocation = createdUser.OfficeLocation,
                 HireDate = createdUser.HireDate,
                 ProbationEndDate = createdUser.ProbationEndDate,

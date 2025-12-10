@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace StaffEdge.DAL.Migrations
 {
     /// <inheritdoc />
-    public partial class holiday : Migration
+    public partial class CreateHolidaysTable : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
