@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace StaffEdge.DAL.Repository
@@ -62,10 +63,10 @@ namespace StaffEdge.DAL.Repository
             dbSet.Remove(entity);
             await Save();
         }
-        
-
-    
-
-
+        public async Task Update(T entity, CancellationToken cancellationToken = default)
+        {
+            dbSet.Update(entity);
+            await Task.CompletedTask;
+        }
     }
 }

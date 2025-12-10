@@ -18,6 +18,7 @@ namespace StaffEdge.DAL.Domain
         public bool IsActive { get; set; } = true;
         public DateTime Date { get; set; }
         public string Description { get; set; } = string.Empty;
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 }

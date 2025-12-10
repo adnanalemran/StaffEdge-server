@@ -90,7 +90,7 @@ namespace StaffEdge.BLL.Services
             {
                 data.IsActive = true;
             }
-            await _holidayRepository.UpdateAsync(data, cancellationToken);
+            await _holidayRepository.Update(data, cancellationToken);
             return await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
         public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
@@ -114,7 +114,7 @@ namespace StaffEdge.BLL.Services
             data.Description = holidayDto.Description;
             data.IsActive = holidayDto.IsActive;
 
-            await _holidayRepository.UpdateAsync(data, cancellationToken);
+            await _holidayRepository.Update(data, cancellationToken);
             return await _unitOfWork.SaveChangesAsync(cancellationToken);
  
         }

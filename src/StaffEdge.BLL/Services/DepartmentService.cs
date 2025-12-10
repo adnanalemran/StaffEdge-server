@@ -105,7 +105,7 @@ namespace StaffEdge.BLL.Services
             var department = await _departmentRepository.Get(d => d.Id == id);
             if (department == null) return false;
             department.IsActive = !department.IsActive;
-            await _departmentRepository.UpdateAsync(department);
+            await _departmentRepository.Update(department, cancellationToken);
             return await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
@@ -120,7 +120,7 @@ namespace StaffEdge.BLL.Services
             department.ManagerId = departmentDto.ManagerId;
             department.IsActive = departmentDto.IsActive;
 
-            await _departmentRepository.UpdateAsync(department);
+            await _departmentRepository.Update(department, cancellationToken);
             return await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
         

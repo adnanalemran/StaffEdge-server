@@ -9,6 +9,5 @@ namespace StaffEdge.DAL.Interface
 {
     public interface IDepartmentRepository:IRepository<Department>
     {
-        Task UpdateAsync(Department department, CancellationToken cancellationToken = default);
     }
 }

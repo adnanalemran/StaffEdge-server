@@ -18,11 +18,5 @@ namespace StaffEdge.DAL.Repository
         {
             _context = context;
         }
-
-        public async Task UpdateAsync(Department department, CancellationToken cancellationToken = default)
-        {
-            _context.Department.Update(department);
-            await Task.CompletedTask;
-        }
     }
 }

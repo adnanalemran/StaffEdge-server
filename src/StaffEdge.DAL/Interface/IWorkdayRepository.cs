@@ -10,7 +10,7 @@ namespace StaffEdge.DAL.Interface
     /// <summary>
     /// Repository contract for working with <see cref="WorkDay"/> entities.
     /// </summary>
-    public interface IWorkdayRepository
+    public interface IWorkdayRepository : IRepository<WorkDay>
     {
         Task<IEnumerable<WorkDay>> GetAllAsync(CancellationToken cancellationToken = default);
         Task<WorkDay?> GetByIdAsync(int id, CancellationToken cancellationToken = default);

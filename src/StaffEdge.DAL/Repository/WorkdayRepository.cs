@@ -10,10 +10,13 @@ using System.Threading.Tasks;
 
 namespace StaffEdge.DAL.Repository
 {
-    public class WorkdayRepository : IWorkdayRepository
+    public class WorkdayRepository : Repository<WorkDay>, IWorkdayRepository
     {
         private readonly AppDbContext _context;
-        public WorkdayRepository(AppDbContext context) => _context = context;
+        public WorkdayRepository(AppDbContext context) : base(context)
+        {
+            _context = context;
+        }
 
         public async Task<IEnumerable<WorkDay>> GetAllAsync(CancellationToken cancellationToken = default)
             => await _context.Set<WorkDay>()

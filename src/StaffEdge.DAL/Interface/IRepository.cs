@@ -14,5 +14,6 @@ namespace StaffEdge.DAL.Interface
         Task Create(T entity);
         Task Remove(T entity);
         Task Save();
+        Task Update(T entity, CancellationToken cancellationToken = default);
     }
 }

@@ -57,7 +57,7 @@ namespace StaffEdge.BLL.Services
             if (!string.IsNullOrEmpty(updateGenderDto.Name)) gender.Name = updateGenderDto.Name;
             if (updateGenderDto.IsActive.HasValue) gender.IsActive = updateGenderDto.IsActive.Value;
 
-            await _genderRepository.UpdateAsync(gender, cancellationToken);
+            await _genderRepository.Update(gender, cancellationToken);
             return await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
@@ -82,7 +82,7 @@ namespace StaffEdge.BLL.Services
                 gender.IsActive = true;
             }
                  
-            await _genderRepository.UpdateAsync(gender, cancellationToken);
+            await _genderRepository.Update(gender, cancellationToken);
             return await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
         

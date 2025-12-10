@@ -20,6 +20,8 @@ namespace StaffEdge.DAL.Domain
         public int ManagerId { get; set; }
 
         public bool IsActive { get; set; }
+
+        public User? Manager { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 }
