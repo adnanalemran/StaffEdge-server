@@ -1,9 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using StaffEdge.BLL.DTO;
-using StaffEdge.BLL.Interface;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using ServerSide.BLL.DTO;
+using ServerSide.BLL.Interface;
 using System.Threading;
 
-namespace StaffEdge.Controllers
+namespace ServerSide.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
@@ -12,11 +13,12 @@ namespace StaffEdge.Controllers
         private readonly IUserService _userService;
 
         public UsersController(IUserService userService) => _userService = userService;
-
+    
         [HttpGet]
         public async Task<IActionResult> GetUsers(CancellationToken cancellationToken) 
             => Ok(await _userService.GetUsersAsync(cancellationToken));
 
+        [Authorize]
         [HttpGet("paged")]
         public async Task<IActionResult> GetUsersPaged([FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken cancellationToken = default)
         {
@@ -28,7 +30,7 @@ namespace StaffEdge.Controllers
         public async Task<IActionResult> GetUser(int id, CancellationToken cancellationToken)
         {
             var user = await _userService.GetUserByIdAsync(id, cancellationToken);
-            if (user == null) return NotFound();
+            if (user == null) return NotFound(new { message = "User not found" });
             return Ok(user);
         }
 
@@ -36,24 +38,27 @@ namespace StaffEdge.Controllers
         public async Task<IActionResult> CreateUser(CreateUserDto createUserDto, CancellationToken cancellationToken)
         {
             var created = await _userService.CreateUserAsync(createUserDto, cancellationToken);
-            if (!created) return BadRequest("User already exists or invalid data");
-            return Ok("User created");
+            if (!created) return BadRequest(new { message = "User already exists or invalid data" });
+            return Ok(new { message = "User created successfully" });
         }
 
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateUser(int id, UpdateUserDto updateUserDto, CancellationToken cancellationToken)
         {
             var updated = await _userService.UpdateUserAsync(id, updateUserDto, cancellationToken);
-            if (!updated) return BadRequest("Update failed");
-            return Ok("User updated");
+            if (!updated) return BadRequest(new { message = "Update failed" });
+
+            var user = await _userService.GetUserByIdAsync(id, cancellationToken);
+            return Ok(new { message = "User updated successfully", data = user });
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteUser(int id, CancellationToken cancellationToken)
         {
             var deleted = await _userService.DeleteUserAsync(id, cancellationToken);
-            if (!deleted) return BadRequest("Delete failed");
-            return Ok("User deleted");
+            if (!deleted) return NotFound(new { message = "User not found" });
+            return Ok(new { message = "User deleted successfully" });
         }
     }
 }
+

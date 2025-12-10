@@ -1,0 +1,45 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using ServerSide.BLL.Interface;
+using ServerSide.BLL.Services;
+using ServerSide.DAL;
+using ServerSide.DAL.Data;
+using ServerSide.DAL.Interface;
+using ServerSide.DAL.Repository;
+
+namespace ServerSide.BLL.Extensions
+{
+    public static class ServiceCollectionExtensions
+    {
+        public static IServiceCollection AddBusinessLogicLayer(this IServiceCollection services, IConfiguration configuration)
+        {
+            // Register Data Access Layer dependencies
+            services.AddDbContextPool<AppDbContext>(options =>
+                options
+                    .UseSqlServer(configuration.GetConnectionString("DefaultConnection"))
+                    .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking));
+
+            // Register DAL repositories
+            services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<IGenderRepository, GenderRepository>();
+            services.AddScoped<IWorkdayRepository, WorkdayRepository>();
+            services.AddScoped<IHolidayRepository, HolidayRepository>();
+            services.AddScoped<IDepartmentRepository, DepartmentRepository>();
+
+            services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+            // Register BLL services
+            services.AddScoped<IAuthService, AuthService>();
+            services.AddScoped<IUserService, UserService>();
+            services.AddScoped<IGenderService, GenderService>();
+            services.AddScoped<IWorkDayService, WorkdayService>();
+            services.AddScoped<IHolydayService, HolidayService>();
+            services.AddScoped<IDepartmentService, DepartmentService>();
+
+            return services;
+        }
+    }
+}
+
+
