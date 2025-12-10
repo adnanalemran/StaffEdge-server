@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using ServerSide.BLL.DTO;
 using ServerSide.BLL.Interface;
@@ -8,6 +9,7 @@ using ServerSide.DAL.Domain;
 using ServerSide.DAL.Interface;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace ServerSide.BLL.Services
@@ -18,13 +20,17 @@ namespace ServerSide.BLL.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly AppDbContext _context;
         private readonly IConfiguration _config;
+        private readonly IEmailService _emailService;
+        private readonly ILogger<AuthService> _logger;
 
-        public AuthService(IUserRepository userRepository, IUnitOfWork unitOfWork, AppDbContext context, IConfiguration config)
+        public AuthService(IUserRepository userRepository, IUnitOfWork unitOfWork, AppDbContext context, IConfiguration config, IEmailService emailService, ILogger<AuthService> logger)
         {
             _userRepository = userRepository;
             _unitOfWork = unitOfWork;
             _context = context;
             _config = config;
+            _emailService = emailService;
+            _logger = logger;
         }
 
         public async Task<AuthResponseDto?> Authenticate(string email, string password)
@@ -229,6 +235,166 @@ namespace ServerSide.BLL.Services
             {
                 return (false, $"An error occurred: {ex.Message}");
             }
+        }
+
+        public async Task<(bool Success, string? ErrorMessage)> ForgetPasswordAsync(ForgetPasswordDto forgetPasswordDto)
+        {
+            try
+            {
+                var email = forgetPasswordDto.Email?.Trim();
+                if (string.IsNullOrWhiteSpace(email))
+                    return (false, "Email is required");
+
+                var user = await _context.Users
+                    .AsTracking()
+                    .FirstOrDefaultAsync(u => u.Email == email);
+
+                if (user == null)
+                    return (true, null); // Return success to prevent email enumeration
+
+                // Generate and save reset token
+                user.PasswordResetToken = GenerateResetToken();
+                user.PasswordResetTokenExpiry = DateTime.UtcNow.AddHours(1);
+
+                if (!await _unitOfWork.SaveChangesAsync())
+                    return (false, "Failed to save reset token");
+
+                // Send reset email
+                var emailBody = BuildPasswordResetEmailBody(user.Email, user.PasswordResetToken);
+                if (!await _emailService.SendEmailAsync(user.Email, "Password Reset Request - ServerSide", emailBody, isHtml: true))
+                    return (false, "Failed to send reset email");
+
+                return (true, null);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error processing forget password request");
+                return (false, $"An error occurred: {ex.Message}");
+            }
+        }
+
+        public async Task<(bool Success, string? ErrorMessage)> ResetPasswordAsync(ResetPasswordDto resetPasswordDto)
+        {
+            try
+            {
+                var email = resetPasswordDto.Email?.Trim();
+                var resetToken = resetPasswordDto.ResetToken?.Trim();
+
+                if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(resetToken))
+                    return (false, "Email and reset token are required");
+
+                var user = await _context.Users
+                    .AsTracking()
+                    .FirstOrDefaultAsync(u => u.Email == email);
+
+                if (user == null)
+                    return (false, "Invalid email address");
+
+                if (string.IsNullOrWhiteSpace(user.PasswordResetToken))
+                    return (false, "No password reset request found. Please request a new password reset.");
+
+                if (user.PasswordResetToken.Trim() != resetToken)
+                    return (false, "Invalid reset token. Please check the token from your email.");
+
+                if (user.PasswordResetTokenExpiry == null || user.PasswordResetTokenExpiry < DateTime.UtcNow)
+                {
+                    user.PasswordResetToken = null;
+                    user.PasswordResetTokenExpiry = null;
+                    await _unitOfWork.SaveChangesAsync();
+                    return (false, "Reset token has expired. Please request a new password reset.");
+                }
+
+                // Update password and clear token
+                user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(resetPasswordDto.NewPassword);
+                user.PasswordResetToken = null;
+                user.PasswordResetTokenExpiry = null;
+
+                if (!await _unitOfWork.SaveChangesAsync())
+                    return (false, "Failed to reset password");
+
+                return (true, null);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error resetting password");
+                return (false, $"An error occurred: {ex.Message}");
+            }
+        }
+
+        private static string GenerateResetToken()
+        {
+            // Generate a secure random token
+            using var rng = RandomNumberGenerator.Create();
+            var bytes = new byte[32];
+            rng.GetBytes(bytes);
+            return Convert.ToBase64String(bytes)
+                .Replace("+", "-")
+                .Replace("/", "_")
+                .Replace("=", "")
+                .Substring(0, 32); // 32 character token
+        }
+
+        private static string BuildPasswordResetEmailBody(string email, string resetToken)
+        {
+            return $@"
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {{ font-family: Arial, sans-serif; line-height: 1.6; color: #333; }}
+        .container {{ max-width: 600px; margin: 0 auto; padding: 20px; }}
+        .header {{ background-color: #4CAF50; color: white; padding: 20px; text-align: center; border-radius: 5px 5px 0 0; }}
+        .content {{ background-color: #f9f9f9; padding: 20px; border: 1px solid #ddd; }}
+        .token-box {{ background-color: #fff; padding: 15px; margin: 15px 0; border-left: 4px solid #4CAF50; font-family: monospace; font-size: 16px; word-break: break-all; }}
+        .footer {{ text-align: center; padding: 20px; color: #666; font-size: 12px; }}
+        .warning {{ background-color: #fff3cd; border: 1px solid #ffc107; padding: 10px; margin: 15px 0; border-radius: 4px; }}
+        .button {{ display: inline-block; padding: 12px 24px; background-color: #4CAF50; color: white; text-decoration: none; border-radius: 4px; margin: 10px 0; }}
+    </style>
+</head>
+<body>
+    <div class=""container"">
+        <div class=""header"">
+            <h1>Password Reset Request</h1>
+        </div>
+        <div class=""content"">
+            <p>Hello,</p>
+            <p>We received a request to reset your password for your ServerSide account.</p>
+            
+            <p><strong>Your Reset Token:</strong></p>
+            <div class=""token-box"">
+                <code style=""font-size: 18px; letter-spacing: 2px; user-select: all;"">{resetToken}</code>
+            </div>
+            <p><small>Click to select all, or copy the token exactly as shown above (32 characters, no spaces)</small></p>
+
+            <p>Use this token to reset your password. The token will expire in <strong>1 hour</strong>.</p>
+
+            <div class=""warning"">
+                <p><strong>⚠️ Security Notice:</strong></p>
+                <ul>
+                    <li>If you did not request this password reset, please ignore this email.</li>
+                    <li>Do not share this token with anyone.</li>
+                    <li>The token will expire in 1 hour for security reasons.</li>
+                </ul>
+            </div>
+
+            <p>To reset your password, use the following endpoint:</p>
+            <p><strong>POST /api/auth/reset-password</strong></p>
+            <p>With the following data:</p>
+            <ul>
+                <li>Email: {email}</li>
+                <li>ResetToken: {resetToken}</li>
+                <li>NewPassword: (your new password)</li>
+            </ul>
+
+            <p>If you have any questions or need assistance, please contact support.</p>
+        </div>
+        <div class=""footer"">
+            <p>This is an automated message. Please do not reply to this email.</p>
+            <p>&copy; {DateTime.UtcNow.Year} ServerSide. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>";
         }
     }
 }
