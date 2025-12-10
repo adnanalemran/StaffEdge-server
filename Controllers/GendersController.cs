@@ -1,9 +1,10 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using StaffEdge.BLL.DTO;
-using StaffEdge.BLL.Interface;
+using ServerSide.BLL.DTO;
+using ServerSide.BLL.Interface;
 using System.Threading;
 
-namespace StaffEdge.Controllers
+namespace ServerSide.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
@@ -12,6 +13,7 @@ namespace StaffEdge.Controllers
         private readonly IGenderService _genderService;
         public GendersController(IGenderService genderService) => _genderService = genderService;
 
+        //[Authorize]
         [HttpGet]
         public async Task<IActionResult> GetAll(CancellationToken cancellationToken) 
             => Ok(await _genderService.GetAllAsync(cancellationToken));
@@ -24,6 +26,7 @@ namespace StaffEdge.Controllers
             return Ok(gender);
         }
 
+       
         [HttpPost]
         public async Task<IActionResult> Create(CreateGenderDto createGenderDto, CancellationToken cancellationToken)
         {
@@ -35,19 +38,32 @@ namespace StaffEdge.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, UpdateGenderDto updateGenderDto, CancellationToken cancellationToken)
         {
-            var ok = await _genderService.UpdateAsync(id, updateGenderDto, cancellationToken);
-            if (!ok) return BadRequest();
-            return Ok();
+            var updated = await _genderService.UpdateAsync(id, updateGenderDto, cancellationToken);
+            if (!updated) return BadRequest(new { message = "Update failed" });
+
+            var gender = await _genderService.GetByIdAsync(id, cancellationToken);
+            return Ok(new { message = "Gender updated successfully", data = gender });
+        }
+
+        [HttpPut("status/{id}")]
+        public async Task<IActionResult> ToggleStatus(int id, CancellationToken cancellationToken)
+        {
+            var result = await _genderService.ToggleStatusAsync(id, cancellationToken);
+            if (!result) return NotFound(new { message = "Gender not found" });
+
+            var gender = await _genderService.GetByIdAsync(id, cancellationToken);
+            return Ok(new { message = "Gender status updated successfully", data = gender });
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
         {
             var ok = await _genderService.DeleteAsync(id, cancellationToken);
-            if (!ok) return BadRequest();
-            return Ok();
+            if (!ok) return NotFound(new { message = "Gender not found" });
+            return Ok(new { message = "Gender deleted successfully" });
         }
     }
 }
+
 
 
