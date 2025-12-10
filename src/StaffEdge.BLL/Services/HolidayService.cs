@@ -22,7 +22,8 @@ namespace StaffEdge.BLL.Services
             _holidayRepository = holidayRepository;
         }
 
-        protected override int GetIdProperty(Holiday entity) => entity.Id;
+        protected override Expression<Func<Holiday, bool>> GetIdFilterExpression(int id)
+            => holiday => holiday.Id == id;
 
         public async Task<bool> CreateAsync(HolidayDto holidayDto, CancellationToken cancellationToken = default)
         {

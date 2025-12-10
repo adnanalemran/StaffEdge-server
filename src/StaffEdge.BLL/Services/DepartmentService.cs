@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Threading.Tasks;
 
 namespace StaffEdge.BLL.Services
@@ -22,11 +23,11 @@ namespace StaffEdge.BLL.Services
             _userRepository = userRepository;
         }
 
-        protected override int GetIdProperty(Department entity) => entity.Id;
+        protected override Expression<Func<Department, bool>> GetIdFilterExpression(int id)
+            => department => department.Id == id;
 
         public async Task<DepartmentDto?> CreateAsync(CreateDepartmentDto createDepartmentDto, CancellationToken cancellationToken = default)
         {
-            // Validate manager exists
             var manager = await _userRepository.GetByIdAsync(createDepartmentDto.ManagerId, cancellationToken);
             if (manager == null)
                 return null;
@@ -45,7 +46,6 @@ namespace StaffEdge.BLL.Services
 
             if (!saved) return null;
 
-            // Return the created department with manager info
             return MapToDto(department, manager);
         }
 
@@ -60,7 +60,6 @@ namespace StaffEdge.BLL.Services
 
         public async Task<IEnumerable<DepartmentDto>> GetAllAsync(CancellationToken cancellationToken = default)
         {
-            // Use eager loading to get departments with managers in one query
             var departments = await GetAllEntitiesAsync(
                 include: query => query.Include(d => d.Manager)
             );
@@ -70,7 +69,6 @@ namespace StaffEdge.BLL.Services
 
         public async Task<DepartmentDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
         {
-            // Use eager loading to include manager
             var department = await GetEntityByIdAsync(
                 id, 
                 include: query => query.Include(d => d.Manager)
@@ -91,7 +89,6 @@ namespace StaffEdge.BLL.Services
             var department = await GetEntityByIdAsync(id);
             if (department == null) return false;
 
-            // Validate manager if being updated
             if (updateDepartmentDto.ManagerId.HasValue)
             {
                 var manager = await _userRepository.GetByIdAsync(updateDepartmentDto.ManagerId.Value, cancellationToken);

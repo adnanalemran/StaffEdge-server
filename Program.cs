@@ -51,7 +51,16 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    app.MapScalarApiReference();
+    app.MapScalarApiReference(options =>
+    {
+        options
+            .WithTitle("StaffEdge API")
+            .WithDefaultHttpClient(ScalarTarget.CSharp, ScalarClient.HttpClient);
+    });
+    
+    // Redirect root URL to Scalar documentation
+    app.MapGet("/", () => Results.Redirect("/scalar/v1"))
+        .ExcludeFromDescription();
 }
 
 app.UseHttpsRedirection();
@@ -64,3 +73,4 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+

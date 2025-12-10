@@ -4,6 +4,8 @@ using StaffEdge.DAL.Domain;
 using StaffEdge.DAL.Interface;
 using System.Threading;
 using System.Linq;
+using System.Linq.Expressions;
+using System;
 
 namespace StaffEdge.BLL.Services
 {
@@ -17,7 +19,8 @@ namespace StaffEdge.BLL.Services
             _genderRepository = genderRepository;
         }
 
-        protected override int GetIdProperty(Gender entity) => entity.Id;
+        protected override Expression<Func<Gender, bool>> GetIdFilterExpression(int id)
+            => gender => gender.Id == id;
 
         public async Task<IEnumerable<GenderDto>> GetAllAsync(CancellationToken cancellationToken = default)
         {

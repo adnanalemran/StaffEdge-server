@@ -24,14 +24,14 @@ namespace StaffEdge.Controllers
             return Ok(holidays);
         }
 
-        [HttpGet]
-        [Route("{id}")]
+        [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
         {
             var holiday = await _holidayService.GetByIdAsync(id, cancellationToken);
             if (holiday == null) return NotFound();
             return Ok(holiday);
         }
+
         [HttpPost]
         public async Task<IActionResult> Create(HolidayDto holidayDto, CancellationToken cancellationToken)
         {
@@ -39,29 +39,33 @@ namespace StaffEdge.Controllers
             if (!ok) return BadRequest();
             return Ok(holidayDto);
         }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(int id, HolidayDto holidayDto, CancellationToken cancellationToken)
+        {
+            var updated = await _holidayService.UpdateAsync(id, holidayDto, cancellationToken);
+            if (!updated) return BadRequest(new { message = "Update failed" });
+
+            var holiday = await _holidayService.GetByIdAsync(id, cancellationToken);
+            return Ok(new { message = "Holiday updated successfully", data = holiday });
+        }
+
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
         {
             var ok = await _holidayService.DeleteAsync(id, cancellationToken);
-            if (!ok) return BadRequest();
-            return Ok();
+            if (!ok) return NotFound(new { message = "Holiday not found" });
+            return Ok(new { message = "Holiday deleted successfully" });
         }
-        [HttpGet]
-        [Route("toggle/{id}")]
+
+        [HttpPut("status/{id}")]
         public async Task<IActionResult> ToggleStatus(int id, CancellationToken cancellationToken)
         {
             var result = await _holidayService.ToggleStatusAsync(id, cancellationToken);
-            if (!result) return BadRequest();
-            return Ok(new { message = "Update !" });
-        }
-        [HttpPost]
-        [Route("update/{id}")]
-        public async Task<IActionResult> Update(int id, HolidayDto holidayDto, CancellationToken cancellationToken)
-        {
-            var ok = await _holidayService.UpdateAsync(id, holidayDto, cancellationToken);
-            if (!ok) return BadRequest();
-            return Ok();
-        }
+            if (!result) return NotFound(new { message = "Holiday not found" });
 
+            var holiday = await _holidayService.GetByIdAsync(id, cancellationToken);
+            return Ok(new { message = "Holiday status updated successfully", data = holiday });
+        }
     }
 }

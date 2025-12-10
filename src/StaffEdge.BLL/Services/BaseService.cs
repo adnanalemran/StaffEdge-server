@@ -8,7 +8,9 @@ using System.Threading.Tasks;
 
 namespace StaffEdge.BLL.Services
 {
-   
+    /// <summary>
+    /// Base service class providing common CRUD operations and reusable helper methods.
+    /// </summary>
     public abstract class BaseService<TEntity> where TEntity : class
     {
         protected readonly IRepository<TEntity> Repository;
@@ -20,13 +22,19 @@ namespace StaffEdge.BLL.Services
             UnitOfWork = unitOfWork;
         }
 
-        
+        /// <summary>
+        /// Gets an entity by ID with optional includes.
+        /// Uses expression-based ID filter for EF translation.
+        /// </summary>
         protected async Task<TEntity?> GetEntityByIdAsync(int id, Func<IQueryable<TEntity>, IQueryable<TEntity>>? include = null)
         {
-            return await Repository.Get(e => GetIdProperty(e).Equals(id), include);
+            var idExpression = GetIdFilterExpression(id);
+            return await Repository.Get(idExpression, include);
         }
 
-      
+        /// <summary>
+        /// Gets all entities with optional filter and includes.
+        /// </summary>
         protected async Task<List<TEntity>> GetAllEntitiesAsync(
             Expression<Func<TEntity, bool>>? filter = null,
             Func<IQueryable<TEntity>, IQueryable<TEntity>>? include = null)
@@ -34,7 +42,9 @@ namespace StaffEdge.BLL.Services
             return await Repository.GetAll(filter, include);
         }
 
- 
+        /// <summary>
+        /// Creates an entity and saves changes.
+        /// </summary>
         protected async Task<bool> CreateEntityAsync(TEntity entity, CancellationToken cancellationToken = default)
         {
             try
@@ -48,14 +58,18 @@ namespace StaffEdge.BLL.Services
             }
         }
 
-     
+        /// <summary>
+        /// Updates an entity and saves changes through UnitOfWork.
+        /// </summary>
         protected async Task<bool> UpdateEntityAsync(TEntity entity, CancellationToken cancellationToken = default)
         {
             await Repository.Update(entity, cancellationToken);
             return await UnitOfWork.SaveChangesAsync(cancellationToken);
         }
 
-       
+        /// <summary>
+        /// Deletes an entity and saves changes.
+        /// </summary>
         protected async Task<bool> DeleteEntityAsync(TEntity entity, CancellationToken cancellationToken = default)
         {
             try
@@ -69,7 +83,9 @@ namespace StaffEdge.BLL.Services
             }
         }
 
-        
+        /// <summary>
+        /// Toggles a boolean property on an entity.
+        /// </summary>
         protected async Task<bool> TogglePropertyAsync(
             int id,
             Action<TEntity> toggleAction,
@@ -82,7 +98,11 @@ namespace StaffEdge.BLL.Services
             return await UpdateEntityAsync(entity, cancellationToken);
         }
 
-       
-        protected abstract int GetIdProperty(TEntity entity);
+        /// <summary>
+        /// Abstract method to provide the expression for filtering by ID.
+        /// This returns an Expression that EF can translate to SQL.
+        /// Example: entity => entity.Id == id
+        /// </summary>
+        protected abstract Expression<Func<TEntity, bool>> GetIdFilterExpression(int id);
     }
 }

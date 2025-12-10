@@ -3,6 +3,8 @@ using StaffEdge.BLL.Interface;
 using StaffEdge.DAL.Domain;
 using StaffEdge.DAL.Interface;
 using System.Linq;
+using System.Linq.Expressions;
+using System;
 
 namespace StaffEdge.BLL.Services
 {
@@ -19,7 +21,8 @@ namespace StaffEdge.BLL.Services
             _workdayRepository = workdayRepository;
         }
 
-        protected override int GetIdProperty(WorkDay entity) => entity.Id;
+        protected override Expression<Func<WorkDay, bool>> GetIdFilterExpression(int id)
+            => workday => workday.Id == id;
 
         public async Task<IEnumerable<WorkdayDto>> GetAllAsync(CancellationToken cancellationToken = default)
         {
