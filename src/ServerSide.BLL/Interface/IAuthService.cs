@@ -6,6 +6,7 @@ namespace ServerSide.BLL.Interface
     {
         Task<AuthResponseDto?> Authenticate(string email, string password);
         Task<AuthResponseDto?> Register(SignupDto signupDto);
+        Task<(bool Success, string? ErrorMessage)> ChangePasswordAsync(int userId, ChangePasswordDto changePasswordDto);
     }
 }
 

@@ -187,6 +187,49 @@ namespace ServerSide.BLL.Services
                 User = userDto
             };
         }
+
+        public async Task<(bool Success, string? ErrorMessage)> ChangePasswordAsync(int userId, ChangePasswordDto changePasswordDto)
+        {
+            try
+            {
+                // Get user from database (need tracking for update)
+                var user = await _context.Users
+                    .FirstOrDefaultAsync(u => u.Id == userId);
+
+                if (user == null)
+                {
+                    return (false, "User not found");
+                }
+
+                // Verify current password
+                if (!BCrypt.Net.BCrypt.Verify(changePasswordDto.CurrentPassword, user.PasswordHash))
+                {
+                    return (false, "Current password is incorrect");
+                }
+
+                // Check if new password is different from current password
+                if (BCrypt.Net.BCrypt.Verify(changePasswordDto.NewPassword, user.PasswordHash))
+                {
+                    return (false, "New password must be different from current password");
+                }
+
+                // Update password with new hash
+                user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(changePasswordDto.NewPassword);
+
+                // Save changes
+                var saved = await _unitOfWork.SaveChangesAsync();
+                if (!saved)
+                {
+                    return (false, "Failed to update password");
+                }
+
+                return (true, null);
+            }
+            catch (Exception ex)
+            {
+                return (false, $"An error occurred: {ex.Message}");
+            }
+        }
     }
 }
 
