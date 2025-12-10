@@ -11,8 +11,8 @@ namespace StaffEdge.BLL.Interface
     {
         Task<IEnumerable<DepartmentDto>> GetAllAsync(CancellationToken cancellationToken = default);
         Task<DepartmentDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
-        Task<bool> CreateAsync(DepartmentDto departmentDto, CancellationToken cancellationToken = default);
-        Task<bool> UpdateAsync(int id, DepartmentDto departmentDto, CancellationToken cancellationToken = default);
+        Task<DepartmentDto?> CreateAsync(CreateDepartmentDto createDepartmentDto, CancellationToken cancellationToken = default);
+        Task<bool> UpdateAsync(int id, UpdateDepartmentDto updateDepartmentDto, CancellationToken cancellationToken = default);
         Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default);
         Task<bool> ToggleStatusAsync(int id, CancellationToken cancellationToken = default);
     }

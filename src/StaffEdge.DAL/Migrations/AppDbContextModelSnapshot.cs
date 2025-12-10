@@ -50,6 +50,8 @@ namespace StaffEdge.DAL.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ManagerId");
+
                     b.ToTable("Department");
                 });
 
@@ -232,6 +234,17 @@ namespace StaffEdge.DAL.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("WorkDays");
+                });
+
+            modelBuilder.Entity("StaffEdge.DAL.Domain.Department", b =>
+                {
+                    b.HasOne("StaffEdge.DAL.Domain.User", "Manager")
+                        .WithMany()
+                        .HasForeignKey("ManagerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Manager");
                 });
 
             modelBuilder.Entity("StaffEdge.DAL.Domain.User", b =>

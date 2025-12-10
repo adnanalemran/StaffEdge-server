@@ -17,6 +17,6 @@ namespace StaffEdge.BLL.DTO
         public bool IsActive { get; set; }
         public int ManagerId { get; set; }
         public ManagerDto? Manager { get; set; }
-
+        public DateTime CreatedAt { get; set; }
     }
 }

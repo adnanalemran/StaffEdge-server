@@ -9,118 +9,89 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace StaffEdge.BLL.Services
 {
-    public class HolidayService : IHolydayService
+    public class HolidayService : BaseService<Holiday>, IHolydayService
     {
         private readonly IHolidayRepository _holidayRepository;
-        private readonly IUnitOfWork _unitOfWork;
 
-      public HolidayService(IHolidayRepository holidayRepository , IUnitOfWork unitOfWork)
+        public HolidayService(IHolidayRepository holidayRepository, IUnitOfWork unitOfWork)
+            : base(holidayRepository, unitOfWork)
         {
             _holidayRepository = holidayRepository;
-            _unitOfWork = unitOfWork;
         }
+
+        protected override int GetIdProperty(Holiday entity) => entity.Id;
+
         public async Task<bool> CreateAsync(HolidayDto holidayDto, CancellationToken cancellationToken = default)
         {
-            try
+            var holiday = new Holiday
             {
-                var holiday = new Holiday
-                {
-                    Name = holidayDto.Name,
-                    Date = holidayDto.Date,
-                    Description = holidayDto.Description,
-                    IsActive = holidayDto.IsActive
-                };
+                Name = holidayDto.Name,
+                Date = holidayDto.Date,
+                Description = holidayDto.Description,
+                IsActive = holidayDto.IsActive
+            };
 
-                await _holidayRepository.Create(holiday);
-
-                // Ensure the DTO reflects the created entity (e.g., generated Id, default flags)
+            var result = await CreateEntityAsync(holiday, cancellationToken);
+            
+            if (result)
+            {
                 holidayDto.Id = holiday.Id;
                 holidayDto.IsActive = holiday.IsActive;
-
-                return true;
-            }
-            catch (Exception ex)
-            {
-                return false;
             }
 
+            return result;
         }
 
-       
         public async Task<IEnumerable<HolidayDto>> GetAllAsync(CancellationToken cancellationToken = default)
         {
-            var data = await _holidayRepository.GetAll();
-            return data.Select(h => new HolidayDto
-            {
-                Name = h.Name,
-                Date = h.Date,
-                Description = h.Description,
-                IsActive = h.IsActive,
-                Id = h.Id
-            });
+            var data = await GetAllEntitiesAsync();
+            return data.Select(MapToDto);
         }
 
         public async Task<HolidayDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
         {
-            var data = await _holidayRepository.Get(data => data.Id == id);
-            if (data == null) return null;
-
-            return new  HolidayDto { 
-                Name = data.Name,
-                Date = data.Date,
-                Description = data.Description,
-                IsActive = data.IsActive,
-                Id = data.Id
-            };
+            var data = await GetEntityByIdAsync(id);
+            return data == null ? null : MapToDto(data);
         }
+
         public async Task<bool> ToggleStatusAsync(int id, CancellationToken cancellationToken = default)
         {
-            var data = await _holidayRepository.Get(data => data.Id == id);
-            if (data == null) return false;
-
-            if (data.IsActive == true)
-            {
-                data.IsActive = false;
-            }
-            else
-            {
-                data.IsActive = true;
-            }
-            await _holidayRepository.Update(data, cancellationToken);
-            return await _unitOfWork.SaveChangesAsync(cancellationToken);
+            return await TogglePropertyAsync(id, data => data.IsActive = !data.IsActive, cancellationToken);
         }
+
         public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
         {
-            var data = await _holidayRepository.Get(data => data.Id == id);
+            var data = await GetEntityByIdAsync(id);
             if (data == null) return false;
-            await _holidayRepository.Remove(data);
-            return true;
+            return await DeleteEntityAsync(data, cancellationToken);
         }
-
 
         public async Task<bool> UpdateAsync(int id, HolidayDto holidayDto, CancellationToken cancellationToken = default)
         {
-            var data = await _holidayRepository.Get(data => data.Id == id);
-
+            var data = await GetEntityByIdAsync(id);
             if (data == null) return false;
 
-            // Full update based on incoming DTO
             data.Name = holidayDto.Name;
             data.Date = holidayDto.Date;
             data.Description = holidayDto.Description;
             data.IsActive = holidayDto.IsActive;
 
-            await _holidayRepository.Update(data, cancellationToken);
-            return await _unitOfWork.SaveChangesAsync(cancellationToken);
- 
+            return await UpdateEntityAsync(data, cancellationToken);
         }
 
-
-      
-
+        private static HolidayDto MapToDto(Holiday holiday)
+        {
+            return new HolidayDto
+            {
+                Id = holiday.Id,
+                Name = holiday.Name,
+                Date = holiday.Date,
+                Description = holiday.Description,
+                IsActive = holiday.IsActive
+            };
+        }
     }
 }

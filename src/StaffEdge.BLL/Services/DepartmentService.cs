@@ -2,127 +2,131 @@
 using StaffEdge.BLL.Interface;
 using StaffEdge.DAL.Domain;
 using StaffEdge.DAL.Interface;
-using StaffEdge.DAL.Repository;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace StaffEdge.BLL.Services
 {
-    public class DepartmentService : IDepartmentService
-    
+    public class DepartmentService : BaseService<Department>, IDepartmentService
     {
-        private readonly IUnitOfWork _unitOfWork;
         private readonly IDepartmentRepository _departmentRepository;
         private readonly IUserRepository _userRepository;
+
         public DepartmentService(IDepartmentRepository departmentRepository, IUnitOfWork unitOfWork, IUserRepository userRepository)
+            : base(departmentRepository, unitOfWork)
         {
-            _unitOfWork = unitOfWork;
             _departmentRepository = departmentRepository;
             _userRepository = userRepository;
         }
 
-        public async Task<bool> CreateAsync(DepartmentDto departmentDto, CancellationToken cancellationToken = default)
+        protected override int GetIdProperty(Department entity) => entity.Id;
+
+        public async Task<DepartmentDto?> CreateAsync(CreateDepartmentDto createDepartmentDto, CancellationToken cancellationToken = default)
         {
-            try
-            {
-                var data = new Department
-                {
-                    Name = departmentDto.Name,
-                    Description = departmentDto.Description,
-                    ManagerId = departmentDto.ManagerId,
+            // Validate manager exists
+            var manager = await _userRepository.GetByIdAsync(createDepartmentDto.ManagerId, cancellationToken);
+            if (manager == null)
+                return null;
 
-                    IsActive = departmentDto.IsActive
-                };
-
-                await _departmentRepository.Create(data);
-                return await _unitOfWork.SaveChangesAsync(cancellationToken);
-            }
-            catch (Exception)
+            var department = new Department
             {
-                return false;
-            }
+                Name = createDepartmentDto.Name,
+                Description = createDepartmentDto.Description ?? string.Empty,
+                ManagerId = createDepartmentDto.ManagerId,
+                IsActive = createDepartmentDto.IsActive,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            await _departmentRepository.Create(department);
+            var saved = await UnitOfWork.SaveChangesAsync(cancellationToken);
+
+            if (!saved) return null;
+
+            // Return the created department with manager info
+            return MapToDto(department, manager);
         }
 
         public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
         {
-            var department = await _departmentRepository.Get(d => d.Id == id);
+            var department = await GetEntityByIdAsync(id);
             if (department == null) return false;
+            
             await _departmentRepository.Remove(department);
-            return await _unitOfWork.SaveChangesAsync(cancellationToken);
-
+            return await UnitOfWork.SaveChangesAsync(cancellationToken);
         }
 
         public async Task<IEnumerable<DepartmentDto>> GetAllAsync(CancellationToken cancellationToken = default)
         {
-            var departments = await _departmentRepository.GetAll();
-            var departmentDtos = new List<DepartmentDto>();
-            foreach (var d in departments)
-            {
-                User? manager = null;
-                if (d.ManagerId != 0)
-                {
-                    manager = await _userRepository.GetByIdAsync(d.ManagerId);
-                }
+            // Use eager loading to get departments with managers in one query
+            var departments = await GetAllEntitiesAsync(
+                include: query => query.Include(d => d.Manager)
+            );
 
-                departmentDtos.Add(new DepartmentDto
-                {
-                    Name = d.Name,
-                    Description = d.Description,
-                    IsActive = d.IsActive,
-                    ManagerId = d.ManagerId,
-                    Manager = manager == null ? null : new StaffEdge.BLL.DTO.ManagerDto { Id = manager.Id, Name = manager.Name }
-                });
-            }
-
-            return departmentDtos;
+            return departments.Select(d => MapToDto(d, d.Manager)).ToList();
         }
 
         public async Task<DepartmentDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
         {
-            var dept = await _departmentRepository.Get(d => d.Id == id);
-            if (dept == null) return null;
-            User? manager = null;
-            if (dept.ManagerId != 0)
-            {
-                manager = await _userRepository.GetByIdAsync(dept.ManagerId);
-            }
-            return new DepartmentDto
-            {
-                Name = dept.Name,
-                Description = dept.Description,
-                IsActive = dept.IsActive,
-                ManagerId = dept.ManagerId,
-                Manager = manager == null ? null : new StaffEdge.BLL.DTO.ManagerDto { Id = manager.Id, Name = manager.Name }
-            };
+            // Use eager loading to include manager
+            var department = await GetEntityByIdAsync(
+                id, 
+                include: query => query.Include(d => d.Manager)
+            );
+
+            if (department == null) return null;
+
+            return MapToDto(department, department.Manager);
         }
 
         public async Task<bool> ToggleStatusAsync(int id, CancellationToken cancellationToken = default)
         {
-            var department = await _departmentRepository.Get(d => d.Id == id);
-            if (department == null) return false;
-            department.IsActive = !department.IsActive;
-            await _departmentRepository.Update(department, cancellationToken);
-            return await _unitOfWork.SaveChangesAsync(cancellationToken);
+            return await TogglePropertyAsync(id, department => department.IsActive = !department.IsActive, cancellationToken);
         }
 
-        public async Task<bool> UpdateAsync(int id, DepartmentDto departmentDto, CancellationToken cancellationToken = default)
+        public async Task<bool> UpdateAsync(int id, UpdateDepartmentDto updateDepartmentDto, CancellationToken cancellationToken = default)
         {
-            var department = await _departmentRepository.Get(d => d.Id == id);
+            var department = await GetEntityByIdAsync(id);
             if (department == null) return false;
 
-            if (!string.IsNullOrEmpty(departmentDto.Name)) department.Name = departmentDto.Name;
-            if (departmentDto.Description != null) department.Description = departmentDto.Description;
-            // ManagerId and IsActive are value types; allow updates
-            department.ManagerId = departmentDto.ManagerId;
-            department.IsActive = departmentDto.IsActive;
+            // Validate manager if being updated
+            if (updateDepartmentDto.ManagerId.HasValue)
+            {
+                var manager = await _userRepository.GetByIdAsync(updateDepartmentDto.ManagerId.Value, cancellationToken);
+                if (manager == null) return false;
+                department.ManagerId = updateDepartmentDto.ManagerId.Value;
+            }
 
-            await _departmentRepository.Update(department, cancellationToken);
-            return await _unitOfWork.SaveChangesAsync(cancellationToken);
+            if (!string.IsNullOrEmpty(updateDepartmentDto.Name))
+                department.Name = updateDepartmentDto.Name;
+
+            if (updateDepartmentDto.Description != null)
+                department.Description = updateDepartmentDto.Description;
+
+            if (updateDepartmentDto.IsActive.HasValue)
+                department.IsActive = updateDepartmentDto.IsActive.Value;
+
+            return await UpdateEntityAsync(department, cancellationToken);
         }
-        
+
+        private static DepartmentDto MapToDto(Department department, User? manager)
+        {
+            return new DepartmentDto
+            {
+                Id = department.Id,
+                Name = department.Name,
+                Description = department.Description,
+                IsActive = department.IsActive,
+                ManagerId = department.ManagerId,
+                CreatedAt = department.CreatedAt,
+                Manager = manager == null ? null : new ManagerDto 
+                { 
+                    Id = manager.Id, 
+                    Name = manager.Name 
+                }
+            };
+        }
     }
 }
