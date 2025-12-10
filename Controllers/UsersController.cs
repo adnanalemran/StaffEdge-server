@@ -13,11 +13,11 @@ namespace StaffEdge.Controllers
         private readonly IUserService _userService;
 
         public UsersController(IUserService userService) => _userService = userService;
-        [Authorize]
+    
         [HttpGet]
         public async Task<IActionResult> GetUsers(CancellationToken cancellationToken) 
             => Ok(await _userService.GetUsersAsync(cancellationToken));
-        
+        [Authorize]
         [HttpGet("paged")]
         public async Task<IActionResult> GetUsersPaged([FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken cancellationToken = default)
         {

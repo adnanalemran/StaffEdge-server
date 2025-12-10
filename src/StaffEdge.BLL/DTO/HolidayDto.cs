@@ -11,8 +11,8 @@ namespace StaffEdge.BLL.DTO
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
         public bool IsActive { get; set; }
-        public DateTime DateStart { get; set; }
-        public DateTime DateEnd { get; set; }
+        public DateTime Date { get; set; }
+        public string Description { get; set; } = string.Empty;
     }
 }
 

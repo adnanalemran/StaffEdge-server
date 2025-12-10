@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace StaffEdge.DAL.Repository
@@ -31,12 +32,16 @@ namespace StaffEdge.DAL.Repository
             await dbSet.AddAsync(entity);
             await Save();
         }
-        public async Task<T> Get(Expression<Func<T, bool>>? filter = null)
+        public async Task<T> Get(Expression<Func<T, bool>>? filter = null, Func<IQueryable<T>, IQueryable<T>>? include = null)
         {
             IQueryable<T> query = dbSet;
             if (filter != null)
             {
                 query = query.Where(filter);
+            }
+            if (include != null)
+            {
+                query = include(query);
             }
             return await query.FirstOrDefaultAsync();
         }
@@ -58,10 +63,10 @@ namespace StaffEdge.DAL.Repository
             dbSet.Remove(entity);
             await Save();
         }
-        
-
-    
-
-
+        public async Task Update(T entity, CancellationToken cancellationToken = default)
+        {
+            dbSet.Update(entity);
+            await Task.CompletedTask;
+        }
     }
 }

@@ -13,11 +13,12 @@ namespace StaffEdge.DAL.Domain
 
         [Required]
         [MaxLength(50)]
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; set; }
 
         public bool IsActive { get; set; } = true;
-        public DateTime DateStart { get; set; }
-        public DateTime DateEnd { get; set; } 
+        public DateTime Date { get; set; }
+        public string Description { get; set; } = string.Empty;
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 }

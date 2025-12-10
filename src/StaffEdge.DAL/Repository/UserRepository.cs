@@ -10,11 +10,13 @@ using System.Threading.Tasks;
 
 namespace StaffEdge.DAL.Repository
 {
-    public class UserRepository : IUserRepository
+    public class UserRepository : Repository<User>, IUserRepository
     {
         private readonly AppDbContext _context;
-        public UserRepository(AppDbContext context) => _context = context;
-
+        public UserRepository(AppDbContext context) : base(context)
+        {
+            _context = context;
+        }
 
         private IQueryable<User> UsersWithGender(bool asNoTracking = true)
         {
@@ -34,7 +36,8 @@ namespace StaffEdge.DAL.Repository
             await UsersWithGender().FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
 
 
-        public async Task AddAsync(User user, CancellationToken cancellationToken = default) => await _context.Users.AddAsync(user, cancellationToken);
+        public async Task AddAsync(User user, CancellationToken cancellationToken = default) 
+            => await _context.Users.AddAsync(user, cancellationToken);
 
 
         public async Task UpdateAsync(User user, CancellationToken cancellationToken = default)

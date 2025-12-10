@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace StaffEdge.DAL.Interface
 {
-    public interface IUserRepository
+    public interface IUserRepository : IRepository<User>
     {
         Task<IEnumerable<User>> GetAllAsync(CancellationToken cancellationToken = default);
         Task<User?> GetByIdAsync(int id, CancellationToken cancellationToken = default);

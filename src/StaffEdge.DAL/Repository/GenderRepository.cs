@@ -14,31 +14,7 @@ namespace StaffEdge.DAL.Repository
         public GenderRepository(AppDbContext context):base(context)
         { 
             _context = context;
-
         }
-        //public async Task<IEnumerable<>> GetAllAsync(CancellationToken cancellationToken = default)
-        //    => await _context.Genders.AsNoTracking().OrderBy(g => g.Name).ToListAsync(cancellationToken);
-
-        //public async Task<Gender?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
-        //    => await _context.Genders.AsNoTracking().SingleOrDefaultAsync(g => g.Id == id, cancellationToken);
-
-        //public async Task AddAsync(Gender gender, CancellationToken cancellationToken = default)
-        //    => await _context.Genders.AddAsync(gender, cancellationToken);
-
-        public async Task UpdateAsync(Gender gender, CancellationToken cancellationToken = default)
-        {
-            _context.Genders.Update(gender);
-            await Task.CompletedTask;
-        }
-
-        //public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
-        //{
-        //    var gender = await _context.Genders.FindAsync(new object?[] { id }, cancellationToken);
-        //    if (gender != null)
-        //    {
-        //        _context.Genders.Remove(gender);
-        //    }
-        //}
     }
 }
 

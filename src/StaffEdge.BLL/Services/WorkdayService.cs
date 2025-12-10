@@ -8,18 +8,18 @@ namespace StaffEdge.BLL.Services
 {
     /// <summary>
     /// Business-logic service for managing workdays / weekends.
-    /// Mirrors the behavior of <see cref="GenderService"/> but for <see cref="WorkDay"/>.
     /// </summary>
-    public class WorkdayService : IWorkDayService
+    public class WorkdayService : BaseService<WorkDay>, IWorkDayService
     {
         private readonly IWorkdayRepository _workdayRepository;
-        private readonly IUnitOfWork _unitOfWork;
 
         public WorkdayService(IWorkdayRepository workdayRepository, IUnitOfWork unitOfWork)
+            : base(workdayRepository, unitOfWork)
         {
             _workdayRepository = workdayRepository;
-            _unitOfWork = unitOfWork;
         }
+
+        protected override int GetIdProperty(WorkDay entity) => entity.Id;
 
         public async Task<IEnumerable<WorkdayDto>> GetAllAsync(CancellationToken cancellationToken = default)
         {
@@ -42,7 +42,7 @@ namespace StaffEdge.BLL.Services
             };
 
             await _workdayRepository.AddAsync(workday, cancellationToken);
-            return await _unitOfWork.SaveChangesAsync(cancellationToken);
+            return await UnitOfWork.SaveChangesAsync(cancellationToken);
         }
 
         public async Task<bool> UpdateAsync(int id, UpdateGenderDto updateGenderDto, CancellationToken cancellationToken = default)
@@ -54,24 +54,18 @@ namespace StaffEdge.BLL.Services
             if (updateGenderDto.IsActive.HasValue) workday.IsActive = updateGenderDto.IsActive.Value;
 
             await _workdayRepository.UpdateAsync(workday, cancellationToken);
-            return await _unitOfWork.SaveChangesAsync(cancellationToken);
+            return await UnitOfWork.SaveChangesAsync(cancellationToken);
         }
 
         public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
         {
             await _workdayRepository.DeleteAsync(id, cancellationToken);
-            return await _unitOfWork.SaveChangesAsync(cancellationToken);
+            return await UnitOfWork.SaveChangesAsync(cancellationToken);
         }
 
         public async Task<bool> ToggleStatusAsync(int id, CancellationToken cancellationToken = default)
         {
-            var workday = await _workdayRepository.GetByIdAsync(id, cancellationToken);
-            if (workday == null) return false;
-
-            workday.IsActive = !workday.IsActive;
-
-            await _workdayRepository.UpdateAsync(workday, cancellationToken);
-            return await _unitOfWork.SaveChangesAsync(cancellationToken);
+            return await TogglePropertyAsync(id, workday => workday.IsActive = !workday.IsActive, cancellationToken);
         }
 
         private static WorkdayDto MapToDto(WorkDay workday)

@@ -7,87 +7,63 @@ using System.Linq;
 
 namespace StaffEdge.BLL.Services
 {
-    public class GenderService : IGenderService
+    public class GenderService : BaseService<Gender>, IGenderService
     {
         private readonly IGenderRepository _genderRepository;
-        private readonly IUnitOfWork _unitOfWork;
 
-        public GenderService(IGenderRepository genderRepository, IUnitOfWork unitOfWork)
+        public GenderService(IGenderRepository genderRepository, IUnitOfWork unitOfWork) 
+            : base(genderRepository, unitOfWork)
         {
             _genderRepository = genderRepository;
-            _unitOfWork = unitOfWork;
         }
+
+        protected override int GetIdProperty(Gender entity) => entity.Id;
 
         public async Task<IEnumerable<GenderDto>> GetAllAsync(CancellationToken cancellationToken = default)
         {
-            var genders = await _genderRepository.GetAll();
+            var genders = await GetAllEntitiesAsync();
             return genders.Select(MapToDto);
         }
 
         public async Task<GenderDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
         {
-            var gender = await _genderRepository.Get( gender => gender.Id == id);
+            var gender = await GetEntityByIdAsync(id);
             return gender == null ? null : MapToDto(gender);
         }
 
         public async Task<bool> CreateAsync(CreateGenderDto createGenderDto, CancellationToken cancellationToken = default)
         {
-            try
+            var gender = new Gender
             {
-                var gender = new Gender
-                {
-                    Name = createGenderDto.Name,
-                    IsActive = createGenderDto.IsActive
-                };
+                Name = createGenderDto.Name,
+                IsActive = createGenderDto.IsActive
+            };
 
-                await _genderRepository.Create(gender);
-                return true;
-            }
-            catch (Exception)
-            {
-                return false;
-            }
+            return await CreateEntityAsync(gender, cancellationToken);
         }
 
         public async Task<bool> UpdateAsync(int id, UpdateGenderDto updateGenderDto, CancellationToken cancellationToken = default)
         {
-            var gender = await _genderRepository.Get(gender => gender.Id == id);
+            var gender = await GetEntityByIdAsync(id);
             if (gender == null) return false;
 
             if (!string.IsNullOrEmpty(updateGenderDto.Name)) gender.Name = updateGenderDto.Name;
             if (updateGenderDto.IsActive.HasValue) gender.IsActive = updateGenderDto.IsActive.Value;
 
-            await _genderRepository.UpdateAsync(gender, cancellationToken);
-            return await _unitOfWork.SaveChangesAsync(cancellationToken);
+            return await UpdateEntityAsync(gender, cancellationToken);
         }
 
         public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
         {
-            var gender = await _genderRepository.Get(gender => gender.Id == id);
+            var gender = await GetEntityByIdAsync(id);
             if (gender == null) return false;
-            await _genderRepository.Remove(gender);
-            return true;
+            return await DeleteEntityAsync(gender, cancellationToken);
         }
+
         public async Task<bool> ToggleStatusAsync(int id, CancellationToken cancellationToken = default)
         {
-            var gender =await _genderRepository.Get(gender => gender.Id == id);
-
-           
-            if (gender.IsActive == true)
-            {
-                gender.IsActive = false;
-            }
-            else
-            {
-                gender.IsActive = true;
-            }
-                 
-            await _genderRepository.UpdateAsync(gender, cancellationToken);
-            return await _unitOfWork.SaveChangesAsync(cancellationToken);
+            return await TogglePropertyAsync(id, gender => gender.IsActive = !gender.IsActive, cancellationToken);
         }
-        
-
-
 
         private static GenderDto MapToDto(Gender gender)
         {
