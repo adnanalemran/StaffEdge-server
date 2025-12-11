@@ -22,7 +22,7 @@ namespace ServerSide.Controllers
         /// Send a simple email
         /// </summary>
         [HttpPost("send")]
-        [AllowAnonymous]
+        [Authorize]
         public async Task<IActionResult> SendEmail([FromBody] EmailDto emailDto, CancellationToken cancellationToken = default)
         {
             try

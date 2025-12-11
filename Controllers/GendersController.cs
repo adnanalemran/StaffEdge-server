@@ -13,12 +13,13 @@ namespace ServerSide.Controllers
         private readonly IGenderService _genderService;
         public GendersController(IGenderService genderService) => _genderService = genderService;
 
-        //[Authorize]
         [HttpGet]
+        [Authorize]
         public async Task<IActionResult> GetAll(CancellationToken cancellationToken) 
             => Ok(await _genderService.GetAllAsync(cancellationToken));
 
         [HttpGet("{id}")]
+        [Authorize]
         public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
         {
             var gender = await _genderService.GetByIdAsync(id, cancellationToken);
@@ -26,8 +27,8 @@ namespace ServerSide.Controllers
             return Ok(gender);
         }
 
-       
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> Create(CreateGenderDto createGenderDto, CancellationToken cancellationToken)
         {
             var ok = await _genderService.CreateAsync(createGenderDto, cancellationToken);
@@ -36,6 +37,7 @@ namespace ServerSide.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize]
         public async Task<IActionResult> Update(int id, UpdateGenderDto updateGenderDto, CancellationToken cancellationToken)
         {
             var updated = await _genderService.UpdateAsync(id, updateGenderDto, cancellationToken);
@@ -46,6 +48,7 @@ namespace ServerSide.Controllers
         }
 
         [HttpPut("status/{id}")]
+        [Authorize]
         public async Task<IActionResult> ToggleStatus(int id, CancellationToken cancellationToken)
         {
             var result = await _genderService.ToggleStatusAsync(id, cancellationToken);
@@ -56,6 +59,7 @@ namespace ServerSide.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize]
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
         {
             var ok = await _genderService.DeleteAsync(id, cancellationToken);

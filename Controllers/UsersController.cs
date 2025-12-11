@@ -15,6 +15,7 @@ namespace ServerSide.Controllers
         public UsersController(IUserService userService) => _userService = userService;
     
         [HttpGet]
+        [Authorize]
         public async Task<IActionResult> GetUsers(CancellationToken cancellationToken) 
             => Ok(await _userService.GetUsersAsync(cancellationToken));
 
@@ -27,6 +28,7 @@ namespace ServerSide.Controllers
         }
 
         [HttpGet("{id}")]
+        [Authorize]
         public async Task<IActionResult> GetUser(int id, CancellationToken cancellationToken)
         {
             var user = await _userService.GetUserByIdAsync(id, cancellationToken);
@@ -35,6 +37,7 @@ namespace ServerSide.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> CreateUser(CreateUserDto createUserDto, CancellationToken cancellationToken)
         {
             var created = await _userService.CreateUserAsync(createUserDto, cancellationToken);
@@ -43,6 +46,7 @@ namespace ServerSide.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize]
         public async Task<IActionResult> UpdateUser(int id, UpdateUserDto updateUserDto, CancellationToken cancellationToken)
         {
             var updated = await _userService.UpdateUserAsync(id, updateUserDto, cancellationToken);
@@ -53,6 +57,7 @@ namespace ServerSide.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize]
         public async Task<IActionResult> DeleteUser(int id, CancellationToken cancellationToken)
         {
             var deleted = await _userService.DeleteUserAsync(id, cancellationToken);
@@ -64,6 +69,7 @@ namespace ServerSide.Controllers
         /// Invite a new user to join the team by sending them an email invitation with login credentials
         /// </summary>
         [HttpPost("invite")]
+        [Authorize]
         public async Task<IActionResult> InviteUser([FromBody] InviteUserDto inviteUserDto, CancellationToken cancellationToken)
         {
             if (!ModelState.IsValid)
