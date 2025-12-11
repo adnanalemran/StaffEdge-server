@@ -44,7 +44,7 @@ builder.Services.AddCors(options =>
     {
         var allowedOrigins = builder.Configuration
             .GetSection("Cors:AllowedOrigins")
-            .Get<string[]>() ?? new[] { "http://localhost:3000" };
+            .Get<string[]>() ?? new[] { "http://localhost:5173" };
             
         policy.WithOrigins(allowedOrigins)
               .AllowAnyMethod()
@@ -77,7 +77,7 @@ builder.Services.AddAuthentication(options =>
         ValidIssuer = jwtSettings["Issuer"],
         ValidAudience = jwtSettings["Audience"],
         IssuerSigningKey = new SymmetricSecurityKey(key),
-        ClockSkew = TimeSpan.Zero // Remove default 5-minute clock skew
+        ClockSkew = TimeSpan.Zero
     };
 });
 
