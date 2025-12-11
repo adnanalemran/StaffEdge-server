@@ -3,7 +3,10 @@ using ServerSide.BLL.Interface;
 using ServerSide.DAL.Domain;
 using ServerSide.DAL.Interface;
 using System;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading;
+using Microsoft.Extensions.Logging;
 
 namespace ServerSide.BLL.Services
 {
@@ -11,11 +14,15 @@ namespace ServerSide.BLL.Services
     {
         private readonly IUserRepository _userRepository;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IEmailService _emailService;
+        private readonly ILogger<UserService> _logger;
 
-        public UserService(IUserRepository userRepository, IUnitOfWork unitOfWork)
+        public UserService(IUserRepository userRepository, IUnitOfWork unitOfWork, IEmailService emailService, ILogger<UserService> logger)
         {
             _userRepository = userRepository;
             _unitOfWork = unitOfWork;
+            _emailService = emailService;
+            _logger = logger;
         }
 
         public async Task<IEnumerable<UserDto>> GetUsersAsync(CancellationToken cancellationToken = default)
@@ -128,6 +135,171 @@ namespace ServerSide.BLL.Services
         {
             await _userRepository.DeleteAsync(id);
             return await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+
+        public async Task<(bool Success, string? GeneratedPassword, string? ErrorMessage)> InviteUserAsync(InviteUserDto inviteUserDto, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                // Check if user already exists
+                var existingUser = await _userRepository.GetByEmailAsync(inviteUserDto.Email);
+                if (existingUser != null)
+                {
+                    return (false, null, "User with this email already exists");
+                }
+
+                // Validate role ID
+                if (!Enum.IsDefined(typeof(Role), inviteUserDto.RoleId))
+                {
+                    return (false, null, "Invalid role ID. Valid values: 1=Admin, 2=Employee, 3=unknown, 4=UnAuthorized");
+                }
+
+                var role = (Role)inviteUserDto.RoleId;
+
+                // Generate secure password
+                var generatedPassword = GenerateSecurePassword();
+
+                // Create new user
+                var user = new User
+                {
+                    Email = inviteUserDto.Email,
+                    PasswordHash = BCrypt.Net.BCrypt.HashPassword(generatedPassword),
+                    UserRole = role,
+                    IsActive = true,
+                    MaritalStatus = MaritalStatus.unknown,
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                await _userRepository.AddAsync(user);
+                var saved = await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+                if (!saved)
+                {
+                    return (false, null, "Failed to create user");
+                }
+
+                // Send invitation email
+                var emailBody = BuildInvitationEmailBody(inviteUserDto.Email, generatedPassword, role, inviteUserDto.Message);
+                var emailSent = await _emailService.SendEmailAsync(
+                    inviteUserDto.Email,
+                    "Welcome to ServerSide - Your Account Credentials",
+                    emailBody,
+                    isHtml: true,
+                    cancellationToken);
+
+                if (!emailSent)
+                {
+                    _logger.LogWarning("User {Email} was created but invitation email failed to send", inviteUserDto.Email);
+                    // User is created, but email failed - still return success with password
+                    return (true, generatedPassword, "User created successfully, but email sending failed. Please provide credentials manually.");
+                }
+
+                _logger.LogInformation("User {Email} invited successfully with role {Role}", inviteUserDto.Email, role);
+                return (true, generatedPassword, null);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error inviting user {Email}", inviteUserDto.Email);
+                return (false, null, $"An error occurred: {ex.Message}");
+            }
+        }
+
+        private static string GenerateSecurePassword(int length = 12)
+        {
+            const string uppercase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            const string lowercase = "abcdefghijklmnopqrstuvwxyz";
+            const string digits = "0123456789";
+            const string special = "!@#$%^&*";
+            const string allChars = uppercase + lowercase + digits + special;
+
+            using var rng = RandomNumberGenerator.Create();
+            var password = new StringBuilder();
+            var buffer = new byte[4];
+
+            // Ensure at least one character from each category
+            password.Append(uppercase[GetRandomInt(rng, uppercase.Length)]);
+            password.Append(lowercase[GetRandomInt(rng, lowercase.Length)]);
+            password.Append(digits[GetRandomInt(rng, digits.Length)]);
+            password.Append(special[GetRandomInt(rng, special.Length)]);
+
+            // Fill the rest randomly
+            for (int i = password.Length; i < length; i++)
+            {
+                password.Append(allChars[GetRandomInt(rng, allChars.Length)]);
+            }
+
+            // Shuffle the password
+            var passwordArray = password.ToString().ToCharArray();
+            for (int i = passwordArray.Length - 1; i > 0; i--)
+            {
+                int j = GetRandomInt(rng, i + 1);
+                (passwordArray[i], passwordArray[j]) = (passwordArray[j], passwordArray[i]);
+            }
+
+            return new string(passwordArray);
+        }
+
+        private static int GetRandomInt(RandomNumberGenerator rng, int max)
+        {
+            var buffer = new byte[4];
+            rng.GetBytes(buffer);
+            var value = BitConverter.ToUInt32(buffer, 0);
+            return (int)(value % (uint)max);
+        }
+
+        private static string BuildInvitationEmailBody(string email, string password, Role role, string? customMessage)
+        {
+            var roleName = role.ToString();
+            var message = !string.IsNullOrWhiteSpace(customMessage) 
+                ? $"<p><strong>Message:</strong> {customMessage}</p>" 
+                : "";
+
+            return $@"
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {{ font-family: Arial, sans-serif; line-height: 1.6; color: #333; }}
+        .container {{ max-width: 600px; margin: 0 auto; padding: 20px; }}
+        .header {{ background-color: #4CAF50; color: white; padding: 20px; text-align: center; border-radius: 5px 5px 0 0; }}
+        .content {{ background-color: #f9f9f9; padding: 20px; border: 1px solid #ddd; }}
+        .credentials {{ background-color: #fff; padding: 15px; margin: 15px 0; border-left: 4px solid #4CAF50; }}
+        .credentials strong {{ color: #4CAF50; }}
+        .footer {{ text-align: center; padding: 20px; color: #666; font-size: 12px; }}
+        .warning {{ background-color: #fff3cd; border: 1px solid #ffc107; padding: 10px; margin: 15px 0; border-radius: 4px; }}
+    </style>
+</head>
+<body>
+    <div class=""container"">
+        <div class=""header"">
+            <h1>Welcome to ServerSide!</h1>
+        </div>
+        <div class=""content"">
+            <p>Hello,</p>
+            <p>You have been invited to join our team. Your account has been created with the following credentials:</p>
+            
+            <div class=""credentials"">
+                <p><strong>Email:</strong> {email}</p>
+                <p><strong>Password:</strong> {password}</p>
+                <p><strong>Role:</strong> {roleName}</p>
+            </div>
+
+            {message}
+
+            <div class=""warning"">
+                <p><strong>⚠️ Important:</strong> Please change your password after your first login for security purposes.</p>
+            </div>
+
+            <p>You can now log in to the system using the credentials above.</p>
+            <p>If you have any questions or need assistance, please contact your administrator.</p>
+        </div>
+        <div class=""footer"">
+            <p>This is an automated message. Please do not reply to this email.</p>
+            <p>&copy; {DateTime.UtcNow.Year} ServerSide. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>";
         }
 
         private static UserDto MapToDto(User user)

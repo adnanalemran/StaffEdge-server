@@ -57,6 +57,10 @@ namespace ServerSide.DAL.Domain
         public string? WorkShift { get; set; }
         public string? BloodGroup { get; set; }
         
+        // Password Reset
+        public string? PasswordResetToken { get; set; }
+        public DateTime? PasswordResetTokenExpiry { get; set; }
+        
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 }

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using ServerSide.BLL.DTO;
@@ -18,6 +19,7 @@ namespace ServerSide.Controllers
 
 
         [HttpGet]
+        [Authorize]
         public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
         {
             var holidays = await _holidayService.GetAllAsync(cancellationToken);
@@ -25,6 +27,7 @@ namespace ServerSide.Controllers
         }
 
         [HttpGet("{id}")]
+        [Authorize]
         public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
         {
             var holiday = await _holidayService.GetByIdAsync(id, cancellationToken);
@@ -33,6 +36,7 @@ namespace ServerSide.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> Create(HolidayDto holidayDto, CancellationToken cancellationToken)
         {
             var ok = await _holidayService.CreateAsync(holidayDto, cancellationToken);
@@ -41,6 +45,7 @@ namespace ServerSide.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize]
         public async Task<IActionResult> Update(int id, HolidayDto holidayDto, CancellationToken cancellationToken)
         {
             var updated = await _holidayService.UpdateAsync(id, holidayDto, cancellationToken);
@@ -51,6 +56,7 @@ namespace ServerSide.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize]
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
         {
             var ok = await _holidayService.DeleteAsync(id, cancellationToken);
@@ -59,6 +65,7 @@ namespace ServerSide.Controllers
         }
 
         [HttpPut("status/{id}")]
+        [Authorize]
         public async Task<IActionResult> ToggleStatus(int id, CancellationToken cancellationToken)
         {
             var result = await _holidayService.ToggleStatusAsync(id, cancellationToken);

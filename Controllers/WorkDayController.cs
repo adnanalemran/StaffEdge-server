@@ -13,12 +13,13 @@ namespace ServerSide.Controllers
 
         public WorkDayController(IWorkDayService workdayservice) => _workDayService = workdayservice;
 
-      
         [HttpGet]
+        [Authorize]
         public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
             => Ok(await _workDayService.GetAllAsync(cancellationToken));
 
         [HttpGet("{id}")]
+        [Authorize]
         public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
         {
             var workday = await _workDayService.GetByIdAsync(id, cancellationToken);
@@ -27,6 +28,7 @@ namespace ServerSide.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> Create(CreateGenderDto createGenderDto, CancellationToken cancellationToken)
         {
             var ok = await _workDayService.CreateAsync(createGenderDto, cancellationToken);
@@ -35,6 +37,7 @@ namespace ServerSide.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize]
         public async Task<IActionResult> Update(int id, UpdateGenderDto updateGenderDto, CancellationToken cancellationToken)
         {
             var updated = await _workDayService.UpdateAsync(id, updateGenderDto, cancellationToken);
@@ -45,6 +48,7 @@ namespace ServerSide.Controllers
         }
 
         [HttpPut("status/{id}")]
+        [Authorize]
         public async Task<IActionResult> ToggleStatus(int id, CancellationToken cancellationToken)
         {
             var result = await _workDayService.ToggleStatusAsync(id, cancellationToken);
@@ -55,6 +59,7 @@ namespace ServerSide.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize]
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
         {
             var ok = await _workDayService.DeleteAsync(id, cancellationToken);

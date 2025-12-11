@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using ServerSide.BLL.Interface;
@@ -13,10 +14,12 @@ namespace ServerSide.Controllers
         public DepartmentController(IDepartmentService departmentService) => _departmentService = departmentService;
 
         [HttpGet]
+        [Authorize]
         public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
             => Ok(await _departmentService.GetAllAsync(cancellationToken));
 
         [HttpGet("{id}")]
+        [Authorize]
         public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
         {
             var dept = await _departmentService.GetByIdAsync(id, cancellationToken);
@@ -25,6 +28,7 @@ namespace ServerSide.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> Create(CreateDepartmentDto createDepartmentDto, CancellationToken cancellationToken)
         {
             var created = await _departmentService.CreateAsync(createDepartmentDto, cancellationToken);
@@ -34,6 +38,7 @@ namespace ServerSide.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize]
         public async Task<IActionResult> Update(int id, UpdateDepartmentDto updateDepartmentDto, CancellationToken cancellationToken)
         {
             var updated = await _departmentService.UpdateAsync(id, updateDepartmentDto, cancellationToken);
@@ -44,6 +49,7 @@ namespace ServerSide.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize]
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
         {
             var deleted = await _departmentService.DeleteAsync(id, cancellationToken);
@@ -52,6 +58,7 @@ namespace ServerSide.Controllers
         }
 
         [HttpPut("status/{id}")]
+        [Authorize]
         public async Task<IActionResult> ToggleStatus(int id, CancellationToken cancellationToken)
         {
             var result = await _departmentService.ToggleStatusAsync(id, cancellationToken);
