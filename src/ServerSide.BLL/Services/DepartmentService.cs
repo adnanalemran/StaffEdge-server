@@ -63,11 +63,23 @@ namespace ServerSide.BLL.Services
 
         public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
         {
-            var department = await GetEntityByIdAsync(id);
-            if (department == null) return false;
-            
-            await _departmentRepository.Remove(department);
-            return await UnitOfWork.SaveChangesAsync(cancellationToken);
+            try
+            {
+                var department = await GetEntityByIdAsync(id);
+                if (department == null) return false;
+                
+                await _departmentRepository.RemoveAsync(department, cancellationToken);
+                return await UnitOfWork.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException ex)
+            {
+                // Handle database constraint violations (e.g., department has employees)
+                throw new InvalidOperationException($"Failed to delete department: {ex.InnerException?.Message ?? ex.Message}", ex);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException($"An error occurred while deleting department: {ex.Message}", ex);
+            }
         }
 
         public async Task<IEnumerable<DepartmentDto>> GetAllAsync(CancellationToken cancellationToken = default)

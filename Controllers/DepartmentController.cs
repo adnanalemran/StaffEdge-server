@@ -72,9 +72,20 @@ namespace ServerSide.Controllers
         [Authorize]
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
         {
-            var deleted = await _departmentService.DeleteAsync(id, cancellationToken);
-            if (!deleted) return NotFound(new { message = "Department not found" });
-            return Ok(new { message = "Department deleted successfully" });
+            try
+            {
+                var deleted = await _departmentService.DeleteAsync(id, cancellationToken);
+                if (!deleted) return NotFound(new { message = $"Department with ID {id} not found" });
+                return Ok(new { message = "Department deleted successfully" });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred while deleting the department.", error = ex.Message });
+            }
         }
 
         [HttpPut("status/{id}")]
