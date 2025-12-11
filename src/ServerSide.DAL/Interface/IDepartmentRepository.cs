@@ -9,6 +9,7 @@ namespace ServerSide.DAL.Interface
 {
     public interface IDepartmentRepository:IRepository<Department>
     {
+        Task AddAsync(Department department, CancellationToken cancellationToken = default);
     }
 }
 

@@ -28,25 +28,37 @@ namespace ServerSide.BLL.Services
 
         public async Task<DepartmentDto?> CreateAsync(CreateDepartmentDto createDepartmentDto, CancellationToken cancellationToken = default)
         {
-            var manager = await _userRepository.GetByIdAsync(createDepartmentDto.ManagerId, cancellationToken);
-            if (manager == null)
-                return null;
-
-            var department = new Department
+            try
             {
-                Name = createDepartmentDto.Name,
-                Description = createDepartmentDto.Description ?? string.Empty,
-                ManagerId = createDepartmentDto.ManagerId,
-                IsActive = createDepartmentDto.IsActive,
-                CreatedAt = DateTime.UtcNow
-            };
+                var manager = await _userRepository.GetByIdAsync(createDepartmentDto.ManagerId, cancellationToken);
+                if (manager == null)
+                    return null;
 
-            await _departmentRepository.Create(department);
-            var saved = await UnitOfWork.SaveChangesAsync(cancellationToken);
+                var department = new Department
+                {
+                    Name = createDepartmentDto.Name,
+                    Description = createDepartmentDto.Description ?? string.Empty,
+                    ManagerId = createDepartmentDto.ManagerId,
+                    IsActive = createDepartmentDto.IsActive,
+                    CreatedAt = DateTime.UtcNow
+                };
 
-            if (!saved) return null;
+                await _departmentRepository.AddAsync(department, cancellationToken);
+                var saved = await UnitOfWork.SaveChangesAsync(cancellationToken);
 
-            return MapToDto(department, manager);
+                if (!saved) return null;
+
+                return MapToDto(department, manager);
+            }
+            catch (DbUpdateException ex)
+            {
+                // Handle database constraint violations
+                throw new InvalidOperationException($"Failed to create department: {ex.InnerException?.Message ?? ex.Message}", ex);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException($"An error occurred while creating department: {ex.Message}", ex);
+            }
         }
 
         public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)

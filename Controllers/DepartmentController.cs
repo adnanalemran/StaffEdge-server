@@ -31,10 +31,30 @@ namespace ServerSide.Controllers
         [Authorize]
         public async Task<IActionResult> Create(CreateDepartmentDto createDepartmentDto, CancellationToken cancellationToken)
         {
-            var created = await _departmentService.CreateAsync(createDepartmentDto, cancellationToken);
-            if (created == null) return BadRequest(new { message = "Failed to create department. Manager not found or invalid data." });
-            
-            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            try
+            {
+                var created = await _departmentService.CreateAsync(createDepartmentDto, cancellationToken);
+                if (created == null) 
+                {
+                    // Check if manager exists to provide more specific error
+                    return BadRequest(new { message = $"Failed to create department. Manager with ID {createDepartmentDto.ManagerId} not found." });
+                }
+                
+                return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred while creating the department.", error = ex.Message });
+            }
         }
 
         [HttpPut("{id}")]

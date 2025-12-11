@@ -18,6 +18,9 @@ namespace ServerSide.DAL.Repository
         {
             _context = context;
         }
+
+        public async Task AddAsync(Department department, CancellationToken cancellationToken = default)
+            => await _context.Set<Department>().AddAsync(department, cancellationToken);
     }
 }
 
