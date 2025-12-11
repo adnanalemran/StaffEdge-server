@@ -12,6 +12,7 @@ namespace ServerSide.BLL.Interface
         Task<bool> CreateUserAsync(CreateUserDto createUserDto, CancellationToken cancellationToken = default);
         Task<bool> UpdateUserAsync(int id, UpdateUserDto updateUserDto, CancellationToken cancellationToken = default);
         Task<bool> DeleteUserAsync(int id, CancellationToken cancellationToken = default);
+        Task<(bool Success, string? GeneratedPassword, string? ErrorMessage)> InviteUserAsync(InviteUserDto inviteUserDto, CancellationToken cancellationToken = default);
     }
 }
 

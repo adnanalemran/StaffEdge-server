@@ -36,6 +36,7 @@ namespace ServerSide.BLL.Extensions
             services.AddScoped<IWorkDayService, WorkdayService>();
             services.AddScoped<IHolydayService, HolidayService>();
             services.AddScoped<IDepartmentService, DepartmentService>();
+            services.AddScoped<IEmailService, EmailService>();
 
             return services;
         }
