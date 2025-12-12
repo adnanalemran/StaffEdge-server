@@ -30,8 +30,8 @@ namespace ServerSide.DAL.Repository
         public async Task Create(T entity)
         {
             await dbSet.AddAsync(entity);
-            await Save();
         }
+        
         public async Task<T> Get(Expression<Func<T, bool>>? filter = null, Func<IQueryable<T>, IQueryable<T>>? include = null)
         {
             IQueryable<T> query = dbSet;
@@ -45,6 +45,7 @@ namespace ServerSide.DAL.Repository
             }
             return await query.FirstOrDefaultAsync();
         }
+        
         public async Task<List<T>> GetAll(Expression<Func<T, bool>>? filter = null, Func<IQueryable<T>, IQueryable<T>>? include = null)
         {
             IQueryable<T> query = dbSet;
@@ -58,11 +59,13 @@ namespace ServerSide.DAL.Repository
             }
             return await query.ToListAsync();
         }
+        
         public async Task Remove(T entity)
         {
             dbSet.Remove(entity);
-            await Save();
+            await Task.CompletedTask;
         }
+        
         public async Task Update(T entity, CancellationToken cancellationToken = default)
         {
             dbSet.Update(entity);
