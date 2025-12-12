@@ -43,14 +43,14 @@ namespace ServerSide.BLL.Services
         }
 
         /// <summary>
-        /// Creates an entity and saves changes.
+        /// Creates an entity and saves changes through UnitOfWork.
         /// </summary>
         protected async Task<bool> CreateEntityAsync(TEntity entity, CancellationToken cancellationToken = default)
         {
             try
             {
                 await Repository.Create(entity);
-                return true;
+                return await UnitOfWork.SaveChangesAsync(cancellationToken);
             }
             catch
             {
@@ -68,14 +68,14 @@ namespace ServerSide.BLL.Services
         }
 
         /// <summary>
-        /// Deletes an entity and saves changes.
+        /// Deletes an entity and saves changes through UnitOfWork.
         /// </summary>
         protected async Task<bool> DeleteEntityAsync(TEntity entity, CancellationToken cancellationToken = default)
         {
             try
             {
                 await Repository.Remove(entity);
-                return true;
+                return await UnitOfWork.SaveChangesAsync(cancellationToken);
             }
             catch
             {
