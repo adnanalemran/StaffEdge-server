@@ -1,7 +1,6 @@
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
 using MimeKit;
 using ServerSide.BLL.DTO;
 using ServerSide.BLL.Interface;
@@ -14,12 +13,10 @@ namespace ServerSide.BLL.Services
     public class EmailService : IEmailService
     {
         private readonly IConfiguration _configuration;
-        private readonly ILogger<EmailService> _logger;
 
-        public EmailService(IConfiguration configuration, ILogger<EmailService> logger)
+        public EmailService(IConfiguration configuration)
         {
             _configuration = configuration;
-            _logger = logger;
         }
 
         public async Task<bool> SendEmailAsync(EmailDto emailDto, CancellationToken cancellationToken = default)
@@ -60,12 +57,10 @@ namespace ServerSide.BLL.Services
                 await client.SendAsync(message, cancellationToken);
                 await client.DisconnectAsync(true, cancellationToken);
 
-                _logger.LogInformation("Email sent successfully to {To}", emailDto.To);
                 return true;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                _logger.LogError(ex, "Failed to send email to {To}", emailDto.To);
                 return false;
             }
         }

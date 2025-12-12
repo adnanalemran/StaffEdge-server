@@ -28,58 +28,34 @@ namespace ServerSide.BLL.Services
 
         public async Task<DepartmentDto?> CreateAsync(CreateDepartmentDto createDepartmentDto, CancellationToken cancellationToken = default)
         {
-            try
+            var manager = await _userRepository.GetByIdAsync(createDepartmentDto.ManagerId, cancellationToken);
+            if (manager == null)
+                return null;
+
+            var department = new Department
             {
-                var manager = await _userRepository.GetByIdAsync(createDepartmentDto.ManagerId, cancellationToken);
-                if (manager == null)
-                    return null;
+                Name = createDepartmentDto.Name,
+                Description = createDepartmentDto.Description ?? string.Empty,
+                ManagerId = createDepartmentDto.ManagerId,
+                IsActive = createDepartmentDto.IsActive,
+                CreatedAt = DateTime.UtcNow
+            };
 
-                var department = new Department
-                {
-                    Name = createDepartmentDto.Name,
-                    Description = createDepartmentDto.Description ?? string.Empty,
-                    ManagerId = createDepartmentDto.ManagerId,
-                    IsActive = createDepartmentDto.IsActive,
-                    CreatedAt = DateTime.UtcNow
-                };
+            await _departmentRepository.Create(department);
+            var saved = await UnitOfWork.SaveChangesAsync(cancellationToken);
 
-                await _departmentRepository.AddAsync(department, cancellationToken);
-                var saved = await UnitOfWork.SaveChangesAsync(cancellationToken);
+            if (!saved) return null;
 
-                if (!saved) return null;
-
-                return MapToDto(department, manager);
-            }
-            catch (DbUpdateException ex)
-            {
-                // Handle database constraint violations
-                throw new InvalidOperationException($"Failed to create department: {ex.InnerException?.Message ?? ex.Message}", ex);
-            }
-            catch (Exception ex)
-            {
-                throw new InvalidOperationException($"An error occurred while creating department: {ex.Message}", ex);
-            }
+            return MapToDto(department, manager);
         }
 
         public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
         {
-            try
-            {
-                var department = await GetEntityByIdAsync(id);
-                if (department == null) return false;
-                
-                await _departmentRepository.RemoveAsync(department, cancellationToken);
-                return await UnitOfWork.SaveChangesAsync(cancellationToken);
-            }
-            catch (DbUpdateException ex)
-            {
-                // Handle database constraint violations (e.g., department has employees)
-                throw new InvalidOperationException($"Failed to delete department: {ex.InnerException?.Message ?? ex.Message}", ex);
-            }
-            catch (Exception ex)
-            {
-                throw new InvalidOperationException($"An error occurred while deleting department: {ex.Message}", ex);
-            }
+            var department = await GetEntityByIdAsync(id);
+            if (department == null) return false;
+            
+            await _departmentRepository.Remove(department);
+            return await UnitOfWork.SaveChangesAsync(cancellationToken);
         }
 
         public async Task<IEnumerable<DepartmentDto>> GetAllAsync(CancellationToken cancellationToken = default)

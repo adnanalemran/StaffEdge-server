@@ -49,8 +49,13 @@ namespace ServerSide.Controllers
         [Authorize]
         public async Task<IActionResult> UpdateUser(int id, UpdateUserDto updateUserDto, CancellationToken cancellationToken)
         {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
             var updated = await _userService.UpdateUserAsync(id, updateUserDto, cancellationToken);
-            if (!updated) return BadRequest(new { message = "Update failed" });
+            if (!updated) return BadRequest(new { message = "Update failed. User not found or email already exists." });
 
             var user = await _userService.GetUserByIdAsync(id, cancellationToken);
             return Ok(new { message = "User updated successfully", data = user });
@@ -91,6 +96,18 @@ namespace ServerSide.Controllers
                 email = inviteUserDto.Email,
                 roleId = inviteUserDto.RoleId,
                 generatedPassword = generatedPassword // Include password in response for admin reference
+            });
+        }
+
+        [HttpGet("check/{id}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CheckUserExists(int id, CancellationToken cancellationToken)
+        {
+            var user = await _userService.GetUserByIdAsync(id, cancellationToken);
+            return Ok(new { 
+                exists = user != null, 
+                userId = id,
+                user = user
             });
         }
     }

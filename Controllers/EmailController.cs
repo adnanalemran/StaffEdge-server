@@ -10,12 +10,10 @@ namespace ServerSide.Controllers
     public class EmailController : ControllerBase
     {
         private readonly IEmailService _emailService;
-        private readonly ILogger<EmailController> _logger;
 
-        public EmailController(IEmailService emailService, ILogger<EmailController> logger)
+        public EmailController(IEmailService emailService)
         {
             _emailService = emailService;
-            _logger = logger;
         }
 
         /// <summary>
@@ -43,7 +41,6 @@ namespace ServerSide.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error sending email");
                 return StatusCode(500, new { message = "An error occurred while sending email", error = ex.Message });
             }
         }
@@ -85,7 +82,6 @@ namespace ServerSide.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error sending test email");
                 return StatusCode(500, new { message = "An error occurred while sending test email", error = ex.Message });
             }
         }
