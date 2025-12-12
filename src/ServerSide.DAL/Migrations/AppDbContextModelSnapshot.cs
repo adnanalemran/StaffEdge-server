@@ -126,6 +126,43 @@ namespace ServerSide.DAL.Migrations
                     b.ToTable("Holidays");
                 });
 
+            modelBuilder.Entity("ServerSide.DAL.Domain.Leave", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("Name");
+
+                    b.ToTable("Leaves");
+                });
+
             modelBuilder.Entity("ServerSide.DAL.Domain.User", b =>
                 {
                     b.Property<int>("Id")
@@ -179,6 +216,9 @@ namespace ServerSide.DAL.Migrations
 
                     b.Property<string>("JobTitle")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("LeaveId")
+                        .HasColumnType("int");
 
                     b.Property<int>("MaritalStatus")
                         .HasColumnType("int");
@@ -237,6 +277,8 @@ namespace ServerSide.DAL.Migrations
 
                     b.HasIndex("IsActive");
 
+                    b.HasIndex("LeaveId");
+
                     b.HasIndex("UserRole");
 
                     b.HasIndex("DepartmentId", "IsActive");
@@ -282,6 +324,17 @@ namespace ServerSide.DAL.Migrations
                     b.Navigation("Manager");
                 });
 
+            modelBuilder.Entity("ServerSide.DAL.Domain.Leave", b =>
+                {
+                    b.HasOne("ServerSide.DAL.Domain.User", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Employee");
+                });
+
             modelBuilder.Entity("ServerSide.DAL.Domain.User", b =>
                 {
                     b.HasOne("ServerSide.DAL.Domain.Department", "Department")
@@ -294,12 +347,21 @@ namespace ServerSide.DAL.Migrations
                         .HasForeignKey("GenderId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("ServerSide.DAL.Domain.Leave", null)
+                        .WithMany("Employees")
+                        .HasForeignKey("LeaveId");
+
                     b.Navigation("Department");
 
                     b.Navigation("Gender");
                 });
 
             modelBuilder.Entity("ServerSide.DAL.Domain.Department", b =>
+                {
+                    b.Navigation("Employees");
+                });
+
+            modelBuilder.Entity("ServerSide.DAL.Domain.Leave", b =>
                 {
                     b.Navigation("Employees");
                 });

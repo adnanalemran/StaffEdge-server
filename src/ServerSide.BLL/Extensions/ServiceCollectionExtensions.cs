@@ -26,6 +26,7 @@ namespace ServerSide.BLL.Extensions
             services.AddScoped<IWorkdayRepository, WorkdayRepository>();
             services.AddScoped<IHolidayRepository, HolidayRepository>();
             services.AddScoped<IDepartmentRepository, DepartmentRepository>();
+            services.AddScoped<ILeaveRepository, LeaveRepository>();
 
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
@@ -36,6 +37,7 @@ namespace ServerSide.BLL.Extensions
             services.AddScoped<IWorkDayService, WorkdayService>();
             services.AddScoped<IHolydayService, HolidayService>();
             services.AddScoped<IDepartmentService, DepartmentService>();
+            services.AddScoped<ILeaveService, LeaveService>();
             services.AddScoped<IEmailService, EmailService>();
 
             return services;

@@ -24,7 +24,7 @@ namespace ServerSide.DAL.Domain
         public User? Manager { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        // Navigation property for employees in this department
+        
         public ICollection<User> Employees { get; set; } = new List<User>();
     }
 }
