@@ -1,7 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Text;
 
 namespace ServerSide.DAL.Domain
 {
@@ -20,10 +18,7 @@ namespace ServerSide.DAL.Domain
         public bool IsActive { get; set; }
 
         public User? Employee { get; set; }
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-
         
-        public ICollection<User> Employees { get; set; } = new List<User>();
-
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 }

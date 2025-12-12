@@ -217,9 +217,6 @@ namespace ServerSide.DAL.Migrations
                     b.Property<string>("JobTitle")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("LeaveId")
-                        .HasColumnType("int");
-
                     b.Property<int>("MaritalStatus")
                         .HasColumnType("int");
 
@@ -276,8 +273,6 @@ namespace ServerSide.DAL.Migrations
                     b.HasIndex("GenderId");
 
                     b.HasIndex("IsActive");
-
-                    b.HasIndex("LeaveId");
 
                     b.HasIndex("UserRole");
 
@@ -347,21 +342,12 @@ namespace ServerSide.DAL.Migrations
                         .HasForeignKey("GenderId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("ServerSide.DAL.Domain.Leave", null)
-                        .WithMany("Employees")
-                        .HasForeignKey("LeaveId");
-
                     b.Navigation("Department");
 
                     b.Navigation("Gender");
                 });
 
             modelBuilder.Entity("ServerSide.DAL.Domain.Department", b =>
-                {
-                    b.Navigation("Employees");
-                });
-
-            modelBuilder.Entity("ServerSide.DAL.Domain.Leave", b =>
                 {
                     b.Navigation("Employees");
                 });
