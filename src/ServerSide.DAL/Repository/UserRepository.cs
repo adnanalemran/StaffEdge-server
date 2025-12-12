@@ -20,7 +20,9 @@ namespace ServerSide.DAL.Repository
 
         private IQueryable<User> UsersWithGender(bool asNoTracking = true)
         {
-            var query = _context.Users.Include(u => u.Gender);
+            var query = _context.Users
+                .Include(u => u.Gender)
+                .Include(u => u.Department);
             return asNoTracking ? query.AsNoTracking() : query;
         }
 
@@ -29,11 +31,11 @@ namespace ServerSide.DAL.Repository
 
 
         public async Task<User?> GetByIdAsync(int id, CancellationToken cancellationToken = default) =>
-            await UsersWithGender().SingleOrDefaultAsync(u => u.Id == id, cancellationToken);
+            await UsersWithGender(asNoTracking: false).SingleOrDefaultAsync(u => u.Id == id, cancellationToken);
 
 
         public async Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken = default) =>
-            await UsersWithGender().FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
+            await UsersWithGender(asNoTracking: false).FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
 
 
         public async Task AddAsync(User user, CancellationToken cancellationToken = default) 
@@ -49,7 +51,7 @@ namespace ServerSide.DAL.Repository
 
         public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
         {
-            var user = await GetByIdAsync(id, cancellationToken);
+            var user = await _context.Users.FindAsync(new object[] { id }, cancellationToken);
             if (user != null) _context.Users.Remove(user);
         }
 

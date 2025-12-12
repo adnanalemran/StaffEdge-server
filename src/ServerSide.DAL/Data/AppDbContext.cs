@@ -19,13 +19,17 @@ namespace ServerSide.DAL.Data
         public DbSet<WorkDay> WorkDays => Set<WorkDay>();
         public DbSet<Holiday> Holidays => Set<Holiday>();
         public DbSet<Department> Departments => Set<Department>();
+        public DbSet<Leave> Leaves => Set<Leave>();
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
             
+           
+
             // ===== USER CONFIGURATION =====
-            
+
             // Unique index on Email (already exists, but ensuring it's there)
             modelBuilder.Entity<User>()
                 .HasIndex(u => u.Email)
@@ -92,9 +96,25 @@ namespace ServerSide.DAL.Data
             // Composite index for IsActive + Name (common query pattern)
             modelBuilder.Entity<Department>()
                 .HasIndex(d => new { d.IsActive, d.Name });
-            
+
+
+            // ====== LEAVE CONFIGURATION =====
+
+            // Index on UserId (foreign key)
+            modelBuilder.Entity<Leave>()
+                .HasIndex(l => l.EmployeeId);
+
+           //index on active
+           modelBuilder.Entity<Leave>()
+                .HasIndex(l => l.IsActive);
+
+            //index on name 
+            modelBuilder.Entity<Leave>()
+                .HasIndex(l => l.Name);
+
+
             // ===== WORKDAY CONFIGURATION =====
-            
+
             // Index on Name
             modelBuilder.Entity<WorkDay>()
                 .HasIndex(w => w.Name);

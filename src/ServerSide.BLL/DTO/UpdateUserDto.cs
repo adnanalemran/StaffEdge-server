@@ -13,10 +13,6 @@ namespace ServerSide.BLL.DTO
         [MaxLength(100, ErrorMessage = "Email cannot exceed 100 characters")]
         public string? Email { get; set; }
 
-        [MinLength(6, ErrorMessage = "Password must be at least 6 characters")]
-        [MaxLength(100, ErrorMessage = "Password cannot exceed 100 characters")]
-        public string? Password { get; set; }
-
         [Range(1, int.MaxValue, ErrorMessage = "Invalid Gender ID")]
         public int? GenderId { get; set; }
 

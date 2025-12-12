@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using ServerSide.BLL.DTO;
 using ServerSide.BLL.Interface;
@@ -21,16 +20,14 @@ namespace ServerSide.BLL.Services
         private readonly AppDbContext _context;
         private readonly IConfiguration _config;
         private readonly IEmailService _emailService;
-        private readonly ILogger<AuthService> _logger;
 
-        public AuthService(IUserRepository userRepository, IUnitOfWork unitOfWork, AppDbContext context, IConfiguration config, IEmailService emailService, ILogger<AuthService> logger)
+        public AuthService(IUserRepository userRepository, IUnitOfWork unitOfWork, AppDbContext context, IConfiguration config, IEmailService emailService)
         {
             _userRepository = userRepository;
             _unitOfWork = unitOfWork;
             _context = context;
             _config = config;
             _emailService = emailService;
-            _logger = logger;
         }
 
         public async Task<AuthResponseDto?> Authenticate(string email, string password)
@@ -42,13 +39,11 @@ namespace ServerSide.BLL.Services
                 .FirstOrDefaultAsync(u => u.Email == email);
             if (user == null) return null;
 
-            // Verify password against hash
             if (!BCrypt.Net.BCrypt.Verify(password, user.PasswordHash)) return null;
 
-            // Create JWT
             var tokenHandler = new JwtSecurityTokenHandler();
             var keyString = _config["Jwt:Key"] ?? throw new InvalidOperationException("Missing Jwt:Key configuration.");
-            var key = Encoding.ASCII.GetBytes(keyString);
+            var key = Encoding.UTF8.GetBytes(keyString);
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
@@ -56,8 +51,9 @@ namespace ServerSide.BLL.Services
                 {
                     new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
                     new Claim(ClaimTypes.Name, user.Name ?? ""),
-                    
                 }),
+                Issuer = _config["Jwt:Issuer"],
+                Audience = _config["Jwt:Audience"],
                 Expires = DateTime.UtcNow.AddHours(2),
                 SigningCredentials = new SigningCredentials(
                     new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
@@ -106,11 +102,9 @@ namespace ServerSide.BLL.Services
 
         public async Task<AuthResponseDto?> Register(SignupDto signupDto)
         {
-            // Check if user already exists
             var existingUser = await _userRepository.GetByEmailAsync(signupDto.Email);
             if (existingUser != null) return null;
 
-            // Create new user with hashed password
             var user = new User
             {
                 Name = signupDto.Name,
@@ -118,7 +112,7 @@ namespace ServerSide.BLL.Services
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(signupDto.Password),
                 GenderId = signupDto.GenderId,
                 PhoneNumber = signupDto.PhoneNumber,
-                UserRole = Role.unknown, // Default role for new signups
+                UserRole = Role.unknown,
                 MaritalStatus = MaritalStatus.unknown,
                 IsActive = true,
                 CreatedAt = DateTime.UtcNow
@@ -128,7 +122,6 @@ namespace ServerSide.BLL.Services
             var saved = await _unitOfWork.SaveChangesAsync();
             if (!saved) return null;
 
-            // Reload user with related data (Gender, Department)
             var createdUser = await _context.Users
                 .Include(u => u.Gender)
                 .Include(u => u.Department)
@@ -136,10 +129,9 @@ namespace ServerSide.BLL.Services
                 .FirstOrDefaultAsync(u => u.Email == signupDto.Email);
             if (createdUser == null) return null;
 
-            // Generate JWT token
             var tokenHandler = new JwtSecurityTokenHandler();
             var keyString = _config["Jwt:Key"] ?? throw new InvalidOperationException("Missing Jwt:Key configuration.");
-            var key = Encoding.ASCII.GetBytes(keyString);
+            var key = Encoding.UTF8.GetBytes(keyString);
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
@@ -148,6 +140,8 @@ namespace ServerSide.BLL.Services
                     new Claim(ClaimTypes.NameIdentifier, createdUser.Id.ToString()),
                     new Claim(ClaimTypes.Name, createdUser.Name ?? ""),
                 }),
+                Issuer = _config["Jwt:Issuer"],
+                Audience = _config["Jwt:Audience"],
                 Expires = DateTime.UtcNow.AddHours(2),
                 SigningCredentials = new SigningCredentials(
                     new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
@@ -268,7 +262,6 @@ namespace ServerSide.BLL.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error processing forget password request");
                 return (false, $"An error occurred: {ex.Message}");
             }
         }
@@ -316,7 +309,6 @@ namespace ServerSide.BLL.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error resetting password");
                 return (false, $"An error occurred: {ex.Message}");
             }
         }

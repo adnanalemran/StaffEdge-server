@@ -18,12 +18,21 @@ namespace ServerSide.Controllers
         public async Task<IActionResult> GetAll(CancellationToken cancellationToken) 
             => Ok(await _genderService.GetAllAsync(cancellationToken));
 
+        [HttpGet("active")]
+        [Authorize]
+        public async Task<IActionResult> GetAllActive(CancellationToken cancellationToken)
+        {
+            var activeGenders = await _genderService.GetAllAsync(cancellationToken);
+            var filteredGenders = activeGenders.Where(g => g.IsActive).ToList();
+            return Ok(filteredGenders);
+        }
+
         [HttpGet("{id}")]
         [Authorize]
         public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
         {
             var gender = await _genderService.GetByIdAsync(id, cancellationToken);
-            if (gender == null) return NotFound();
+            if (gender == null) return NotFound(new { message = "Gender not found" });
             return Ok(gender);
         }
 
@@ -31,9 +40,22 @@ namespace ServerSide.Controllers
         [Authorize]
         public async Task<IActionResult> Create(CreateGenderDto createGenderDto, CancellationToken cancellationToken)
         {
-            var ok = await _genderService.CreateAsync(createGenderDto, cancellationToken);
-            if (!ok) return BadRequest();
-            return Ok(createGenderDto);
+            
+
+            try
+            {
+                var createdGender = await _genderService.CreateAsync(createGenderDto, cancellationToken);
+                if (createdGender == null)
+                {
+                    return BadRequest(new { message = "Failed to create gender" });
+                }
+
+                return CreatedAtAction(nameof(GetById), new { id = createdGender.Id }, createdGender);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred while creating the gender", error = ex.Message });
+            }
         }
 
         [HttpPut("{id}")]
@@ -41,7 +63,7 @@ namespace ServerSide.Controllers
         public async Task<IActionResult> Update(int id, UpdateGenderDto updateGenderDto, CancellationToken cancellationToken)
         {
             var updated = await _genderService.UpdateAsync(id, updateGenderDto, cancellationToken);
-            if (!updated) return BadRequest(new { message = "Update failed" });
+            if (!updated) return BadRequest(new { message = "Update failed. Gender not found." });
 
             var gender = await _genderService.GetByIdAsync(id, cancellationToken);
             return Ok(new { message = "Gender updated successfully", data = gender });

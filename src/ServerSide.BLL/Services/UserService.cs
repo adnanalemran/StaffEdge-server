@@ -6,7 +6,6 @@ using System;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
-using Microsoft.Extensions.Logging;
 
 namespace ServerSide.BLL.Services
 {
@@ -15,14 +14,12 @@ namespace ServerSide.BLL.Services
         private readonly IUserRepository _userRepository;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IEmailService _emailService;
-        private readonly ILogger<UserService> _logger;
 
-        public UserService(IUserRepository userRepository, IUnitOfWork unitOfWork, IEmailService emailService, ILogger<UserService> logger)
+        public UserService(IUserRepository userRepository, IUnitOfWork unitOfWork, IEmailService emailService)
         {
             _userRepository = userRepository;
             _unitOfWork = unitOfWork;
             _emailService = emailService;
-            _logger = logger;
         }
 
         public async Task<IEnumerable<UserDto>> GetUsersAsync(CancellationToken cancellationToken = default)
@@ -97,38 +94,61 @@ namespace ServerSide.BLL.Services
 
         public async Task<bool> UpdateUserAsync(int id, UpdateUserDto updateUserDto, CancellationToken cancellationToken = default)
         {
-            var user = await _userRepository.GetByIdAsync(id);
-            if (user == null) return false;
+            try
+            {
+                var user = await _userRepository.GetByIdAsync(id, cancellationToken);
+                if (user == null)
+                {
+                    return false;
+                }
 
-            if (!string.IsNullOrEmpty(updateUserDto.Name)) user.Name = updateUserDto.Name;
-            if (!string.IsNullOrEmpty(updateUserDto.Email)) user.Email = updateUserDto.Email;
-            if (!string.IsNullOrEmpty(updateUserDto.Password)) user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(updateUserDto.Password);
-            if (updateUserDto.GenderId.HasValue) user.GenderId = updateUserDto.GenderId;
-            if (updateUserDto.Bio != null) user.Bio = updateUserDto.Bio;
-            if (updateUserDto.PhoneNumber != null) user.PhoneNumber = updateUserDto.PhoneNumber;
-            if (updateUserDto.AlternatePhone != null) user.AlternatePhone = updateUserDto.AlternatePhone;
-            if (updateUserDto.Address != null) user.Address = updateUserDto.Address;
-            if (updateUserDto.Nationality != null) user.Nationality = updateUserDto.Nationality;
-            if (updateUserDto.NIDOrPassport != null) user.NIDOrPassport = updateUserDto.NIDOrPassport;
-            if (updateUserDto.UserRole.HasValue) user.UserRole = updateUserDto.UserRole.Value;
-            if (updateUserDto.MaritalStatus.HasValue) user.MaritalStatus = updateUserDto.MaritalStatus.Value;
-            if (updateUserDto.EmploymentType.HasValue) user.EmploymentType = updateUserDto.EmploymentType;
-            if (updateUserDto.SupervisorId.HasValue) user.SupervisorId = updateUserDto.SupervisorId;
-            if (updateUserDto.EmergencyContactName != null) user.EmergencyContactName = updateUserDto.EmergencyContactName;
-            if (updateUserDto.EmergencyContactPhone != null) user.EmergencyContactPhone = updateUserDto.EmergencyContactPhone;
-            if (updateUserDto.EmergencyRelation != null) user.EmergencyRelation = updateUserDto.EmergencyRelation;
-            if (updateUserDto.IsActive.HasValue) user.IsActive = updateUserDto.IsActive.Value;
-            if (updateUserDto.JobTitle != null) user.JobTitle = updateUserDto.JobTitle;
-            if (updateUserDto.DepartmentId.HasValue) user.DepartmentId = updateUserDto.DepartmentId;
-            if (updateUserDto.OfficeLocation != null) user.OfficeLocation = updateUserDto.OfficeLocation;
-            if (updateUserDto.HireDate.HasValue) user.HireDate = updateUserDto.HireDate;
-            if (updateUserDto.ProbationEndDate.HasValue) user.ProbationEndDate = updateUserDto.ProbationEndDate;
-            if (updateUserDto.Salary.HasValue) user.Salary = updateUserDto.Salary;
-            if (updateUserDto.WorkShift != null) user.WorkShift = updateUserDto.WorkShift;
-            if (updateUserDto.BloodGroup != null) user.BloodGroup = updateUserDto.BloodGroup;
+                // Update only provided fields
+                if (!string.IsNullOrWhiteSpace(updateUserDto.Name)) user.Name = updateUserDto.Name;
+                
+                // Check if email is being changed and if it already exists
+                if (!string.IsNullOrWhiteSpace(updateUserDto.Email) && updateUserDto.Email != user.Email)
+                {
+                    var existingUser = await _userRepository.GetByEmailAsync(updateUserDto.Email, cancellationToken);
+                    if (existingUser != null && existingUser.Id != id)
+                    {
+                        return false;
+                    }
+                    user.Email = updateUserDto.Email;
+                }
+                
+                if (updateUserDto.GenderId.HasValue) user.GenderId = updateUserDto.GenderId;
+                if (updateUserDto.Bio != null) user.Bio = updateUserDto.Bio;
+                if (updateUserDto.PhoneNumber != null) user.PhoneNumber = updateUserDto.PhoneNumber;
+                if (updateUserDto.AlternatePhone != null) user.AlternatePhone = updateUserDto.AlternatePhone;
+                if (updateUserDto.Address != null) user.Address = updateUserDto.Address;
+                if (updateUserDto.Nationality != null) user.Nationality = updateUserDto.Nationality;
+                if (updateUserDto.NIDOrPassport != null) user.NIDOrPassport = updateUserDto.NIDOrPassport;
+                if (updateUserDto.UserRole.HasValue) user.UserRole = updateUserDto.UserRole.Value;
+                if (updateUserDto.MaritalStatus.HasValue) user.MaritalStatus = updateUserDto.MaritalStatus.Value;
+                if (updateUserDto.EmploymentType.HasValue) user.EmploymentType = updateUserDto.EmploymentType;
+                if (updateUserDto.SupervisorId.HasValue) user.SupervisorId = updateUserDto.SupervisorId;
+                if (updateUserDto.EmergencyContactName != null) user.EmergencyContactName = updateUserDto.EmergencyContactName;
+                if (updateUserDto.EmergencyContactPhone != null) user.EmergencyContactPhone = updateUserDto.EmergencyContactPhone;
+                if (updateUserDto.EmergencyRelation != null) user.EmergencyRelation = updateUserDto.EmergencyRelation;
+                if (updateUserDto.IsActive.HasValue) user.IsActive = updateUserDto.IsActive.Value;
+                if (updateUserDto.JobTitle != null) user.JobTitle = updateUserDto.JobTitle;
+                if (updateUserDto.DepartmentId.HasValue) user.DepartmentId = updateUserDto.DepartmentId;
+                if (updateUserDto.OfficeLocation != null) user.OfficeLocation = updateUserDto.OfficeLocation;
+                if (updateUserDto.HireDate.HasValue) user.HireDate = updateUserDto.HireDate;
+                if (updateUserDto.ProbationEndDate.HasValue) user.ProbationEndDate = updateUserDto.ProbationEndDate;
+                if (updateUserDto.Salary.HasValue) user.Salary = updateUserDto.Salary;
+                if (updateUserDto.WorkShift != null) user.WorkShift = updateUserDto.WorkShift;
+                if (updateUserDto.BloodGroup != null) user.BloodGroup = updateUserDto.BloodGroup;
 
-            await _userRepository.UpdateAsync(user);
-            return await _unitOfWork.SaveChangesAsync(cancellationToken);
+                await _userRepository.UpdateAsync(user, cancellationToken);
+                var saved = await _unitOfWork.SaveChangesAsync(cancellationToken);
+                
+                return saved;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         public async Task<bool> DeleteUserAsync(int id, CancellationToken cancellationToken = default)
@@ -189,17 +209,13 @@ namespace ServerSide.BLL.Services
 
                 if (!emailSent)
                 {
-                    _logger.LogWarning("User {Email} was created but invitation email failed to send", inviteUserDto.Email);
-                    // User is created, but email failed - still return success with password
                     return (true, generatedPassword, "User created successfully, but email sending failed. Please provide credentials manually.");
                 }
 
-                _logger.LogInformation("User {Email} invited successfully with role {Role}", inviteUserDto.Email, role);
                 return (true, generatedPassword, null);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error inviting user {Email}", inviteUserDto.Email);
                 return (false, null, $"An error occurred: {ex.Message}");
             }
         }

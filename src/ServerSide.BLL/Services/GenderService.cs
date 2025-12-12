@@ -34,7 +34,7 @@ namespace ServerSide.BLL.Services
             return gender == null ? null : MapToDto(gender);
         }
 
-        public async Task<bool> CreateAsync(CreateGenderDto createGenderDto, CancellationToken cancellationToken = default)
+        public async Task<GenderDto?> CreateAsync(CreateGenderDto createGenderDto, CancellationToken cancellationToken = default)
         {
             var gender = new Gender
             {
@@ -42,7 +42,10 @@ namespace ServerSide.BLL.Services
                 IsActive = createGenderDto.IsActive
             };
 
-            return await CreateEntityAsync(gender, cancellationToken);
+            var created = await CreateEntityAsync(gender, cancellationToken);
+            if (!created) return null;
+
+            return MapToDto(gender);
         }
 
         public async Task<bool> UpdateAsync(int id, UpdateGenderDto updateGenderDto, CancellationToken cancellationToken = default)

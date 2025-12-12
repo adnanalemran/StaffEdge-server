@@ -18,6 +18,16 @@ namespace ServerSide.Controllers
         public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
             => Ok(await _departmentService.GetAllAsync(cancellationToken));
 
+        [HttpGet("active")]
+        [Authorize]
+        public async Task<IActionResult> GetAllActive(CancellationToken cancellationToken)
+        {
+            var dept = await _departmentService.GetAllAsync(cancellationToken);
+            var activeDepts = dept.Where(d => d.IsActive).ToList();
+            if (dept == null) return NotFound(new { message = "Department not found" });
+            return Ok(activeDepts);
+        }
+
         [HttpGet("{id}")]
         [Authorize]
         public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
@@ -31,10 +41,30 @@ namespace ServerSide.Controllers
         [Authorize]
         public async Task<IActionResult> Create(CreateDepartmentDto createDepartmentDto, CancellationToken cancellationToken)
         {
-            var created = await _departmentService.CreateAsync(createDepartmentDto, cancellationToken);
-            if (created == null) return BadRequest(new { message = "Failed to create department. Manager not found or invalid data." });
-            
-            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            try
+            {
+                var created = await _departmentService.CreateAsync(createDepartmentDto, cancellationToken);
+                if (created == null) 
+                {
+                    // Check if manager exists to provide more specific error
+                    return BadRequest(new { message = $"Failed to create department. Manager with ID {createDepartmentDto.ManagerId} not found." });
+                }
+                
+                return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred while creating the department.", error = ex.Message });
+            }
         }
 
         [HttpPut("{id}")]
@@ -52,9 +82,20 @@ namespace ServerSide.Controllers
         [Authorize]
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
         {
-            var deleted = await _departmentService.DeleteAsync(id, cancellationToken);
-            if (!deleted) return NotFound(new { message = "Department not found" });
-            return Ok(new { message = "Department deleted successfully" });
+            try
+            {
+                var deleted = await _departmentService.DeleteAsync(id, cancellationToken);
+                if (!deleted) return NotFound(new { message = $"Department with ID {id} not found" });
+                return Ok(new { message = "Department deleted successfully" });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred while deleting the department.", error = ex.Message });
+            }
         }
 
         [HttpPut("status/{id}")]

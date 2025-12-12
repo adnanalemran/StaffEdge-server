@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
 using System;
 using System.Net;
 using System.Text.Json;
@@ -8,21 +7,18 @@ using System.Threading.Tasks;
 namespace ServerSide.Middleware
 {
     /// <summary>
-    /// Global exception handling middleware to catch and log unhandled exceptions
+    /// Global exception handling middleware to catch unhandled exceptions
     /// </summary>
     public class GlobalExceptionHandlerMiddleware
     {
         private readonly RequestDelegate _next;
-        private readonly ILogger<GlobalExceptionHandlerMiddleware> _logger;
         private readonly IHostEnvironment _environment;
 
         public GlobalExceptionHandlerMiddleware(
-            RequestDelegate next, 
-            ILogger<GlobalExceptionHandlerMiddleware> logger,
+            RequestDelegate next,
             IHostEnvironment environment)
         {
             _next = next;
-            _logger = logger;
             _environment = environment;
         }
 
@@ -34,7 +30,6 @@ namespace ServerSide.Middleware
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "An unhandled exception occurred: {Message}", ex.Message);
                 await HandleExceptionAsync(context, ex);
             }
         }
