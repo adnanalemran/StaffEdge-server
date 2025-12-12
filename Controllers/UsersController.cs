@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ServerSide.BLL.DTO;
 using ServerSide.BLL.Interface;
+using ServerSide.DAL.Domain;
 using System.Threading;
 
 namespace ServerSide.Controllers
@@ -18,6 +19,16 @@ namespace ServerSide.Controllers
         [Authorize]
         public async Task<IActionResult> GetUsers(CancellationToken cancellationToken) 
             => Ok(await _userService.GetUsersAsync(cancellationToken));
+
+        [HttpGet("active")]
+        [Authorize]
+        public async Task<IActionResult> GetActiveUsers(CancellationToken cancellationToken)
+        {
+            var users = await _userService.GetUsersAsync(cancellationToken);
+            var activeUsers = users.Where(u => u.UserRole == Role.Admin || u.UserRole == Role.Employee).ToList();
+            return Ok(activeUsers);
+        }
+            
 
         [Authorize]
         [HttpGet("paged")]

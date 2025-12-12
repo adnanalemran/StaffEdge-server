@@ -17,6 +17,15 @@ namespace ServerSide.Controllers
         [Authorize]
         public async Task<IActionResult> GetAll(CancellationToken cancellationToken) 
             => Ok(await _genderService.GetAllAsync(cancellationToken));
+        [HttpGet("active")]
+        [Authorize]
+        public async Task<IActionResult> GetAllActive(CancellationToken cancellationToken)
+        {
+            var activeGenders = await _genderService.GetAllAsync(cancellationToken);
+            var filteredGenders = activeGenders.Where(g => g.IsActive).ToList();
+            return Ok(filteredGenders);
+        }
+
 
         [HttpGet("{id}")]
         [Authorize]

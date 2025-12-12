@@ -18,6 +18,16 @@ namespace ServerSide.Controllers
         public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
             => Ok(await _departmentService.GetAllAsync(cancellationToken));
 
+        [HttpGet("active")]
+        [Authorize]
+        public async Task<IActionResult> GetAllActive(CancellationToken cancellationToken)
+        {
+            var dept = await _departmentService.GetAllAsync(cancellationToken);
+            var activeDepts = dept.Where(d => d.IsActive).ToList();
+            if (dept == null) return NotFound(new { message = "Department not found" });
+            return Ok(activeDepts);
+        }
+
         [HttpGet("{id}")]
         [Authorize]
         public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
