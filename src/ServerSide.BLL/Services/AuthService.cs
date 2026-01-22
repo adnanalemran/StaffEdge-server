@@ -239,9 +239,12 @@ namespace ServerSide.BLL.Services
                 if (string.IsNullOrWhiteSpace(email))
                     return (false, "Email is required");
 
+                // Normalize email to lowercase for case-insensitive comparison
+                var normalizedEmail = email.ToLowerInvariant();
+
                 var user = await _context.Users
                     .AsTracking()
-                    .FirstOrDefaultAsync(u => u.Email == email);
+                    .FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail);
 
                 if (user == null)
                     return (true, null); // Return success to prevent email enumeration
@@ -276,9 +279,12 @@ namespace ServerSide.BLL.Services
                 if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(resetToken))
                     return (false, "Email and reset token are required");
 
+                // Normalize email to lowercase for case-insensitive comparison
+                var normalizedEmail = email.ToLowerInvariant();
+
                 var user = await _context.Users
                     .AsTracking()
-                    .FirstOrDefaultAsync(u => u.Email == email);
+                    .FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail);
 
                 if (user == null)
                     return (false, "Invalid email address");
