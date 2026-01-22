@@ -30,5 +30,13 @@ namespace ServerSide.DAL.Domain
         Widowed =4,
         unknown = 5
     }
+
+    // For Leave
+    public enum LeaveStatus
+    {
+        Pending = 1,
+        Approved = 2,
+        Rejected = 3
+    }
 }
 

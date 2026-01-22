@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 using ServerSide.BLL.DTO;
 using ServerSide.BLL.Interface;
 using ServerSide.DAL.Domain;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 
 namespace ServerSide.Controllers
@@ -99,7 +102,7 @@ namespace ServerSide.Controllers
                         }
                     }
                 }
-                
+
                 if (departments.Any())
                 {
                     return BadRequest(new 

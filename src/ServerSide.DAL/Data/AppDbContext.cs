@@ -20,6 +20,8 @@ namespace ServerSide.DAL.Data
         public DbSet<Holiday> Holidays => Set<Holiday>();
         public DbSet<Department> Departments => Set<Department>();
         public DbSet<Leave> Leaves => Set<Leave>();
+        public DbSet<UserLeaveBalance> UserLeaveBalances => Set<UserLeaveBalance>();
+        public DbSet<LeaveBalance> LeaveBalances => Set<LeaveBalance>();
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -100,17 +102,39 @@ namespace ServerSide.DAL.Data
 
             // ====== LEAVE CONFIGURATION =====
 
-            // Index on UserId (foreign key)
+            // Index on EmployeeId (foreign key)
             modelBuilder.Entity<Leave>()
                 .HasIndex(l => l.EmployeeId);
 
-           //index on active
-           modelBuilder.Entity<Leave>()
-                .HasIndex(l => l.IsActive);
-
-            //index on name 
+            // Index on LeaveBalanceId
             modelBuilder.Entity<Leave>()
-                .HasIndex(l => l.Name);
+                .HasIndex(l => l.LeaveBalanceId);
+
+            // Index on Status
+            modelBuilder.Entity<Leave>()
+                .HasIndex(l => l.Status);
+
+            // Index on StartDate and EndDate for date range queries
+            modelBuilder.Entity<Leave>()
+                .HasIndex(l => l.StartDate);
+
+            modelBuilder.Entity<Leave>()
+                .HasIndex(l => l.EndDate);
+
+            // Composite index for Employee + Status (common query pattern)
+            modelBuilder.Entity<Leave>()
+                .HasIndex(l => new { l.EmployeeId, l.Status });
+
+            // ====== USER LEAVE BALANCE CONFIGURATION =====
+
+            // Unique index on UserId + LeaveBalanceId (one balance per user per leave balance)
+            modelBuilder.Entity<UserLeaveBalance>()
+                .HasIndex(ulb => new { ulb.UserId, ulb.LeaveBalanceId })
+                .IsUnique();
+
+            // Index on UserId
+            modelBuilder.Entity<UserLeaveBalance>()
+                .HasIndex(ulb => ulb.UserId);
 
 
             // ===== WORKDAY CONFIGURATION =====
@@ -163,6 +187,44 @@ namespace ServerSide.DAL.Data
                 .WithMany(d => d.Employees)
                 .HasForeignKey(u => u.DepartmentId)
                 .OnDelete(DeleteBehavior.SetNull);
+
+            // Leave-User (Employee) Relationship
+            modelBuilder.Entity<Leave>()
+                .HasOne(l => l.Employee)
+                .WithMany()
+                .HasForeignKey(l => l.EmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Leave-User (Approver) Relationship
+            modelBuilder.Entity<Leave>()
+                .HasOne(l => l.Approver)
+                .WithMany()
+                .HasForeignKey(l => l.ApprovedBy)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // UserLeaveBalance-User Relationship
+            modelBuilder.Entity<UserLeaveBalance>()
+                .HasOne(ulb => ulb.User)
+                .WithMany()
+                .HasForeignKey(ulb => ulb.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // ====== LEAVE BALANCE CONFIGURATION =====
+
+            // Index on UserId (foreign key)
+            modelBuilder.Entity<LeaveBalance>()
+                .HasIndex(lb => lb.UserId);
+
+            // Index on Name (for searches and sorting)
+            modelBuilder.Entity<LeaveBalance>()
+                .HasIndex(lb => lb.Name);
+
+            // LeaveBalance-User Relationship
+            modelBuilder.Entity<LeaveBalance>()
+                .HasOne(lb => lb.User)
+                .WithMany()
+                .HasForeignKey(lb => lb.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }
