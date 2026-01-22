@@ -3,9 +3,11 @@ using ServerSide.BLL.Interface;
 using ServerSide.DAL.Domain;
 using ServerSide.DAL.Interface;
 using System;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
+using Microsoft.EntityFrameworkCore;
 
 namespace ServerSide.BLL.Services
 {
@@ -14,12 +16,14 @@ namespace ServerSide.BLL.Services
         private readonly IUserRepository _userRepository;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IEmailService _emailService;
+        private readonly IDepartmentRepository _departmentRepository;
 
-        public UserService(IUserRepository userRepository, IUnitOfWork unitOfWork, IEmailService emailService)
+        public UserService(IUserRepository userRepository, IUnitOfWork unitOfWork, IEmailService emailService, IDepartmentRepository departmentRepository)
         {
             _userRepository = userRepository;
             _unitOfWork = unitOfWork;
             _emailService = emailService;
+            _departmentRepository = departmentRepository;
         }
 
         public async Task<IEnumerable<UserDto>> GetUsersAsync(CancellationToken cancellationToken = default)
@@ -153,7 +157,31 @@ namespace ServerSide.BLL.Services
 
         public async Task<bool> DeleteUserAsync(int id, CancellationToken cancellationToken = default)
         {
-            await _userRepository.DeleteAsync(id);
+            // Check if user exists
+            var user = await _userRepository.GetByIdAsync(id, cancellationToken);
+            if (user == null)
+            {
+                return false;
+            }
+
+            // Check if user is a manager of any department
+            var departmentsManaged = await _departmentRepository.GetAll(d => d.ManagerId == id);
+            if (departmentsManaged != null && departmentsManaged.Any())
+            {
+                var departmentNames = string.Join(", ", departmentsManaged.Select(d => d.Name));
+                var departmentData = departmentsManaged.Select(d => new { Id = d.Id, Name = d.Name }).ToList();
+                var exception = new InvalidOperationException($"Cannot delete user. User is currently a manager of the following department(s): {departmentNames}. Please reassign the manager before deleting this user.");
+                // Store department data in a way that can be serialized
+                foreach (var dept in departmentData)
+                {
+                    exception.Data[$"Dept_{dept.Id}"] = dept.Name;
+                }
+                exception.Data["DepartmentCount"] = departmentData.Count;
+                exception.Data["DepartmentIds"] = string.Join(",", departmentData.Select(d => d.Id));
+                throw exception;
+            }
+
+            await _userRepository.DeleteAsync(id, cancellationToken);
             return await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 

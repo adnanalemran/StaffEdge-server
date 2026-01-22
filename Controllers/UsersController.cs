@@ -76,9 +76,45 @@ namespace ServerSide.Controllers
         [Authorize]
         public async Task<IActionResult> DeleteUser(int id, CancellationToken cancellationToken)
         {
-            var deleted = await _userService.DeleteUserAsync(id, cancellationToken);
-            if (!deleted) return NotFound(new { message = "User not found" });
-            return Ok(new { message = "User deleted successfully" });
+            try
+            {
+                var deleted = await _userService.DeleteUserAsync(id, cancellationToken);
+                if (!deleted) return NotFound(new { message = "User not found" });
+                return Ok(new { message = "User deleted successfully" });
+            }
+            catch (InvalidOperationException ex)
+            {
+                // Extract department information from exception data
+                var departments = new List<object>();
+                if (ex.Data.Contains("DepartmentCount"))
+                {
+                    var count = (int)ex.Data["DepartmentCount"];
+                    var ids = ex.Data["DepartmentIds"]?.ToString()?.Split(',') ?? Array.Empty<string>();
+                    
+                    for (int i = 0; i < count && i < ids.Length; i++)
+                    {
+                        if (int.TryParse(ids[i], out int deptId) && ex.Data.Contains($"Dept_{deptId}"))
+                        {
+                            departments.Add(new { Id = deptId, Name = ex.Data[$"Dept_{deptId}"] });
+                        }
+                    }
+                }
+                
+                if (departments.Any())
+                {
+                    return BadRequest(new 
+                    { 
+                        message = ex.Message,
+                        departments = departments
+                    });
+                }
+                
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred while deleting the user.", detail = ex.Message });
+            }
         }
 
         /// <summary>
