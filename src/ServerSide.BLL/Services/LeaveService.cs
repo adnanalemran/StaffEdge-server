@@ -237,18 +237,23 @@ namespace ServerSide.BLL.Services
 
         public async Task<IEnumerable<UserLeaveBalanceDto>> GetUserLeaveBalancesAsync(int userId, CancellationToken cancellationToken = default)
         {
-            // Simply find LeaveBalance records by userId
+            // Get user first to ensure we have the name
+            var user = await _userRepository.GetByIdAsync(userId, cancellationToken);
+            var userName = user?.Name;
+            
+            // Find LeaveBalance records by userId - filter is applied at database level
             var leaveBalances = await _context.LeaveBalances
                 .Include(lb => lb.User)
                 .Where(lb => lb.UserId == userId)
+                .AsNoTracking()
                 .ToListAsync(cancellationToken);
             
-            // Map to UserLeaveBalanceDto
+            // Map to UserLeaveBalanceDto - use user name from separate query or from included User
             return leaveBalances.Select(lb => new UserLeaveBalanceDto
             {
                 Id = lb.Id,
                 UserId = lb.UserId,
-                UserName = lb.User?.Name,
+                UserName = userName ?? lb.User?.Name,
                 LeaveBalanceId = lb.Id,
                 LeaveBalanceName = lb.Name,
                 TotalDays = lb.TotalDays,

@@ -24,7 +24,7 @@ namespace ServerSide.Controllers
         /// </summary>
         [HttpGet("balance")]
         [Authorize]
-        public async Task<IActionResult> GetMyLeaveBalances([FromQuery] int userId, CancellationToken cancellationToken)
+        public async Task<IActionResult> GetMyLeaveBalances([FromQuery(Name = "userId")] int userId, CancellationToken cancellationToken)
         {
             if (userId <= 0)
             {
@@ -33,10 +33,13 @@ namespace ServerSide.Controllers
 
             var balances = await _leaveService.GetUserLeaveBalancesAsync(userId, cancellationToken);
             
+            // Ensure we only return balances that match the userId
+            var filteredBalances = balances?.Where(b => b.UserId == userId).ToList() ?? new List<UserLeaveBalanceDto>();
+            
             return Ok(new 
             { 
                 userId = userId,
-                balances = balances ?? new List<UserLeaveBalanceDto>()
+                balances = filteredBalances
             });
         }
 
