@@ -37,7 +37,9 @@ namespace ServerSide.BLL.Services
                 UserId = createLeaveBalanceDto.UserId,
                 Name = createLeaveBalanceDto.Name,
                 Description = createLeaveBalanceDto.Description,
-                Days = createLeaveBalanceDto.Days,
+                TotalDays = createLeaveBalanceDto.TotalDays,
+                UsedDays = 0,
+                AvailableDay = createLeaveBalanceDto.TotalDays,
                 CreatedAt = DateTime.UtcNow
             };
 
@@ -109,8 +111,14 @@ namespace ServerSide.BLL.Services
             if (updateLeaveBalanceDto.Description != null)
                 leaveBalance.Description = updateLeaveBalanceDto.Description;
 
-            if (updateLeaveBalanceDto.Days.HasValue)
-                leaveBalance.Days = updateLeaveBalanceDto.Days.Value;
+            if (updateLeaveBalanceDto.TotalDays.HasValue)
+                leaveBalance.TotalDays = updateLeaveBalanceDto.TotalDays.Value;
+
+            if (updateLeaveBalanceDto.UsedDays.HasValue)
+                leaveBalance.UsedDays = updateLeaveBalanceDto.UsedDays.Value;
+
+            // Recalculate AvailableDay
+            leaveBalance.AvailableDay = leaveBalance.TotalDays - leaveBalance.UsedDays;
 
             return await UpdateEntityAsync(leaveBalance, cancellationToken);
         }
@@ -124,7 +132,9 @@ namespace ServerSide.BLL.Services
                 UserName = user?.Name,
                 Name = leaveBalance.Name,
                 Description = leaveBalance.Description,
-                Days = leaveBalance.Days,
+                TotalDays = leaveBalance.TotalDays,
+                UsedDays = leaveBalance.UsedDays,
+                AvailableDay = leaveBalance.AvailableDay,
                 CreatedAt = leaveBalance.CreatedAt
             };
         }

@@ -19,7 +19,9 @@ namespace ServerSide.DAL.Domain
         public string? Description { get; set; }
 
         [Required]
-        public int Days { get; set; }
+        public int TotalDays { get; set; }
+        public int UsedDays { get; set; }
+        public int AvailableDay { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }

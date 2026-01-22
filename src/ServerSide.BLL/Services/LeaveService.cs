@@ -237,32 +237,25 @@ namespace ServerSide.BLL.Services
 
         public async Task<IEnumerable<UserLeaveBalanceDto>> GetUserLeaveBalancesAsync(int userId, CancellationToken cancellationToken = default)
         {
-            // Get all available leave balance categories
-            var allLeaveBalances = await _context.LeaveBalances
+            // Simply find LeaveBalance records by userId
+            var leaveBalances = await _context.LeaveBalances
                 .Include(lb => lb.User)
+                .Where(lb => lb.UserId == userId)
                 .ToListAsync(cancellationToken);
             
-            // Get user's allocated leave balances
-            var allocatedBalances = await _userLeaveBalanceRepository.GetByUserIdAsync(userId, cancellationToken);
-            var allocatedDict = allocatedBalances?.ToDictionary(b => b.LeaveBalanceId, b => b) ?? new Dictionary<int, UserLeaveBalance>();
-            
-            // Return all leave balance categories, with allocated data if exists
-            return allLeaveBalances.Select(lb => 
+            // Map to UserLeaveBalanceDto
+            return leaveBalances.Select(lb => new UserLeaveBalanceDto
             {
-                var allocated = allocatedDict.GetValueOrDefault(lb.Id);
-                return new UserLeaveBalanceDto
-                {
-                    Id = allocated?.Id ?? 0, // 0 if not allocated
-                    UserId = userId,
-                    UserName = null, // Will be populated from user if needed
-                    LeaveBalanceId = lb.Id,
-                    LeaveBalanceName = lb.Name,
-                    TotalDays = allocated?.TotalDays ?? 0,
-                    UsedDays = allocated?.UsedDays ?? 0,
-                    AvailableDays = allocated?.AvailableDays ?? 0,
-                    CreatedAt = allocated?.CreatedAt ?? DateTime.UtcNow,
-                    UpdatedAt = allocated?.UpdatedAt
-                };
+                Id = lb.Id,
+                UserId = lb.UserId,
+                UserName = lb.User?.Name,
+                LeaveBalanceId = lb.Id,
+                LeaveBalanceName = lb.Name,
+                TotalDays = lb.TotalDays,
+                UsedDays = lb.UsedDays,
+                AvailableDays = lb.AvailableDay,
+                CreatedAt = lb.CreatedAt,
+                UpdatedAt = null
             }).ToList();
         }
 
@@ -294,7 +287,9 @@ namespace ServerSide.BLL.Services
                     UserName = leaveBalance.User?.Name,
                     Name = leaveBalance.Name,
                     Description = leaveBalance.Description,
-                    Days = leaveBalance.Days,
+                    TotalDays = leaveBalance.TotalDays,
+                    UsedDays = leaveBalance.UsedDays,
+                    AvailableDay = leaveBalance.AvailableDay,
                     CreatedAt = leaveBalance.CreatedAt
                 } : null;
 

@@ -9,7 +9,9 @@ namespace ServerSide.BLL.DTO
         public string? UserName { get; set; }
         public string Name { get; set; } = string.Empty;
         public string? Description { get; set; }
-        public int Days { get; set; }
+        public int TotalDays { get; set; }
+        public int UsedDays { get; set; }
+        public int AvailableDay { get; set; }
         public DateTime CreatedAt { get; set; }
     }
 }

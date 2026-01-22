@@ -32,22 +32,11 @@ namespace ServerSide.Controllers
             }
 
             var balances = await _leaveService.GetUserLeaveBalancesAsync(userId, cancellationToken);
-            var balancesList = balances?.ToList() ?? new List<UserLeaveBalanceDto>();
-            
-            if (!balancesList.Any())
-            {
-                return Ok(new 
-                { 
-                    userId = userId,
-                    balances = balancesList,
-                    message = "No leave balances allocated for this user. Please contact administrator to allocate leave days."
-                });
-            }
             
             return Ok(new 
             { 
                 userId = userId,
-                balances = balancesList
+                balances = balances ?? new List<UserLeaveBalanceDto>()
             });
         }
 
