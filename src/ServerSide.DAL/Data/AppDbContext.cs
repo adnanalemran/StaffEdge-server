@@ -17,6 +17,7 @@ namespace ServerSide.DAL.Data
         public DbSet<User> Users => Set<User>();
         public DbSet<Gender> Genders => Set<Gender>();
         public DbSet<WorkDay> WorkDays => Set<WorkDay>();
+        public DbSet<WorkSheet> WorkSheets => Set<WorkSheet>();
         public DbSet<Holiday> Holidays => Set<Holiday>();
         public DbSet<Announcement> Announcements => Set<Announcement>();
         public DbSet<TaskItem> Tasks => Set<TaskItem>();
@@ -208,6 +209,37 @@ namespace ServerSide.DAL.Data
                 .WithMany()
                 .HasForeignKey(l => l.ApprovedBy)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // WorkSheet-User (Employee) Relationship
+            modelBuilder.Entity<WorkSheet>()
+                .HasOne(w => w.Employee)
+                .WithMany()
+                .HasForeignKey(w => w.EmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // WorkSheet-User (Creator) Relationship
+            modelBuilder.Entity<WorkSheet>()
+                .HasOne(w => w.Creator)
+                .WithMany()
+                .HasForeignKey(w => w.CreatedBy)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            // Index on WorkSheet Date
+            modelBuilder.Entity<WorkSheet>()
+                .HasIndex(w => w.Date);
+
+            // Precision for WorkingHours
+            modelBuilder.Entity<WorkSheet>()
+                .Property(w => w.WorkingHours)
+                .HasPrecision(18, 2);
+
+            // Index on WorkSheet EmployeeId
+            modelBuilder.Entity<WorkSheet>()
+                .HasIndex(w => w.EmployeeId);
+
+            // Composite index for EmployeeId + Date
+            modelBuilder.Entity<WorkSheet>()
+                .HasIndex(w => new { w.EmployeeId, w.Date });
 
             // Leave-LeaveBalance Relationship
             modelBuilder.Entity<Leave>()
