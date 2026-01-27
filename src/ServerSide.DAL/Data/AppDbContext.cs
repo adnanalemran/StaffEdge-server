@@ -18,6 +18,7 @@ namespace ServerSide.DAL.Data
         public DbSet<Gender> Genders => Set<Gender>();
         public DbSet<WorkDay> WorkDays => Set<WorkDay>();
         public DbSet<Holiday> Holidays => Set<Holiday>();
+        public DbSet<Announcement> Announcements => Set<Announcement>();
         public DbSet<Department> Departments => Set<Department>();
         public DbSet<Leave> Leaves => Set<Leave>();
         public DbSet<UserLeaveBalance> UserLeaveBalances => Set<UserLeaveBalance>();

@@ -38,9 +38,14 @@ namespace ServerSide.BLL.Services
 
         public async Task<bool> CreateAsync(CreateGenderDto createGenderDto, CancellationToken cancellationToken = default)
         {
+            // Ensure Name is never null/empty to satisfy DB NOT NULL constraint
+            var name = string.IsNullOrWhiteSpace(createGenderDto.Name)
+                ? "Workday"
+                : createGenderDto.Name.Trim();
+
             var workday = new WorkDay
             {
-                Name = createGenderDto.Name,
+                Name = name,
                 IsActive = createGenderDto.IsActive
             };
 
