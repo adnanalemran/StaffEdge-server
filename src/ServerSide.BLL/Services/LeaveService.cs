@@ -165,9 +165,11 @@ namespace ServerSide.BLL.Services
         {
             try
             {
+                // Load with tracking since we need to update these entities
                 var leave = await _context.Leaves
                     .Include(l => l.Employee)
                     .Include(l => l.LeaveBalance)
+                    .AsTracking() // Explicitly enable tracking for updates
                     .FirstOrDefaultAsync(l => l.Id == leaveId, cancellationToken);
 
                 if (leave == null)
@@ -184,8 +186,9 @@ namespace ServerSide.BLL.Services
                 var balance = leave.LeaveBalance;
                 if (balance == null)
                 {
-                    // If not loaded, query it separately
+                    // If not loaded, query it separately with tracking
                     balance = await _context.LeaveBalances
+                        .AsTracking() // Explicitly enable tracking for updates
                         .FirstOrDefaultAsync(lb => lb.UserId == leave.EmployeeId && lb.Id == leave.LeaveBalanceId, cancellationToken);
                     
                     if (balance == null)
@@ -213,9 +216,6 @@ namespace ServerSide.BLL.Services
                 // Update leave balance - increment UsedDays and recalculate AvailableDay
                 balance.UsedDays += leave.NumberOfDays;
                 balance.AvailableDay = balance.TotalDays - balance.UsedDays;
-                
-                // Ensure the balance is tracked for changes
-                _context.Entry(balance).State = Microsoft.EntityFrameworkCore.EntityState.Modified;
 
                 var saved = await UnitOfWork.SaveChangesAsync(cancellationToken);
                 if (!saved)
@@ -223,8 +223,19 @@ namespace ServerSide.BLL.Services
                     return (false, "Failed to approve leave");
                 }
 
+                // Reload leave with Employee and Approver for email sending
+                leave = await _context.Leaves
+                    .Include(l => l.Employee)
+                    .Include(l => l.Approver)
+                    .Include(l => l.LeaveBalance)
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(l => l.Id == leaveId, cancellationToken);
+
                 // Send approval email
-                await SendLeaveApprovalEmailAsync(leave, cancellationToken);
+                if (leave != null && !string.IsNullOrEmpty(leave.Employee?.Email))
+                {
+                    await SendLeaveApprovalEmailAsync(leave, cancellationToken);
+                }
 
                 return (true, null);
             }
@@ -238,9 +249,11 @@ namespace ServerSide.BLL.Services
         {
             try
             {
+                // Load with tracking since we need to update this entity
                 var leave = await _context.Leaves
                     .Include(l => l.Employee)
                     .Include(l => l.LeaveBalance)
+                    .AsTracking() // Explicitly enable tracking for updates
                     .FirstOrDefaultAsync(l => l.Id == leaveId, cancellationToken);
 
                 if (leave == null)
@@ -265,8 +278,19 @@ namespace ServerSide.BLL.Services
                     return (false, "Failed to reject leave");
                 }
 
+                // Reload leave with Employee and Approver for email sending
+                leave = await _context.Leaves
+                    .Include(l => l.Employee)
+                    .Include(l => l.Approver)
+                    .Include(l => l.LeaveBalance)
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(l => l.Id == leaveId, cancellationToken);
+
                 // Send rejection email
-                await SendLeaveRejectionEmailAsync(leave, cancellationToken);
+                if (leave != null && !string.IsNullOrEmpty(leave.Employee?.Email))
+                {
+                    await SendLeaveRejectionEmailAsync(leave, cancellationToken);
+                }
 
                 return (true, null);
             }
@@ -280,8 +304,10 @@ namespace ServerSide.BLL.Services
         {
             try
             {
+                // Load with tracking since we need to delete this entity
                 var leave = await _context.Leaves
                     .Include(l => l.LeaveBalance)
+                    .AsTracking() // Explicitly enable tracking for deletion
                     .FirstOrDefaultAsync(l => l.Id == leaveId, cancellationToken);
 
                 if (leave == null)
@@ -551,7 +577,7 @@ namespace ServerSide.BLL.Services
                 var emailBody = BuildLeaveApplicationEmailBody(leave);
                 await _emailService.SendEmailAsync(
                     leave.Employee!.Email,
-                    "Leave Application Submitted - ServerSide",
+                    "Leave Application Submitted - StaffEdge",
                     emailBody,
                     isHtml: true,
                     cancellationToken);
@@ -566,17 +592,30 @@ namespace ServerSide.BLL.Services
         {
             try
             {
+                if (leave.Employee == null || string.IsNullOrEmpty(leave.Employee.Email))
+                {
+                    // Employee email not available, skip sending
+                    return;
+                }
+
                 var emailBody = BuildLeaveApprovalEmailBody(leave);
-                await _emailService.SendEmailAsync(
-                    leave.Employee!.Email,
-                    "Leave Application Approved - ServerSide",
+                var emailSent = await _emailService.SendEmailAsync(
+                    leave.Employee.Email,
+                    "Leave Application Approved - StaffEdge",
                     emailBody,
                     isHtml: true,
                     cancellationToken);
+
+                if (!emailSent)
+                {
+                    // Email sending failed, but don't fail the operation
+                    // In production, you might want to log this to a logging service
+                }
             }
-            catch
+            catch (Exception ex)
             {
                 // Log error but don't fail the operation
+                // In production, log to a logging service: ex.Message
             }
         }
 
@@ -584,17 +623,30 @@ namespace ServerSide.BLL.Services
         {
             try
             {
+                if (leave.Employee == null || string.IsNullOrEmpty(leave.Employee.Email))
+                {
+                    // Employee email not available, skip sending
+                    return;
+                }
+
                 var emailBody = BuildLeaveRejectionEmailBody(leave);
-                await _emailService.SendEmailAsync(
-                    leave.Employee!.Email,
-                    "Leave Application Rejected - ServerSide",
+                var emailSent = await _emailService.SendEmailAsync(
+                    leave.Employee.Email,
+                    "Leave Application Rejected - StaffEdge",
                     emailBody,
                     isHtml: true,
                     cancellationToken);
+
+                if (!emailSent)
+                {
+                    // Email sending failed, but don't fail the operation
+                    // In production, you might want to log this to a logging service
+                }
             }
-            catch
+            catch (Exception ex)
             {
                 // Log error but don't fail the operation
+                // In production, log to a logging service: ex.Message
             }
         }
 
@@ -636,7 +688,7 @@ namespace ServerSide.BLL.Services
         </div>
         <div class=""footer"">
             <p>This is an automated message. Please do not reply to this email.</p>
-            <p>&copy; {DateTime.UtcNow.Year} ServerSide. All rights reserved.</p>
+            <p>&copy; {DateTime.UtcNow.Year} StaffEdge. All rights reserved.</p>
         </div>
     </div>
 </body>
@@ -681,7 +733,7 @@ namespace ServerSide.BLL.Services
         </div>
         <div class=""footer"">
             <p>This is an automated message. Please do not reply to this email.</p>
-            <p>&copy; {DateTime.UtcNow.Year} ServerSide. All rights reserved.</p>
+            <p>&copy; {DateTime.UtcNow.Year} StaffEdge. All rights reserved.</p>
         </div>
     </div>
 </body>
@@ -727,7 +779,7 @@ namespace ServerSide.BLL.Services
         </div>
         <div class=""footer"">
             <p>This is an automated message. Please do not reply to this email.</p>
-            <p>&copy; {DateTime.UtcNow.Year} ServerSide. All rights reserved.</p>
+            <p>&copy; {DateTime.UtcNow.Year} StaffEdge. All rights reserved.</p>
         </div>
     </div>
 </body>
