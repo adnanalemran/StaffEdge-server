@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ServerSide.BLL.DTO;
 using ServerSide.BLL.Interface;
+using ServerSide.DAL.Domain;
+using ServerSide.DAL.Interface;
 using System.Security.Claims;
 
 namespace ServerSide.Controllers
@@ -11,13 +13,51 @@ namespace ServerSide.Controllers
     public class LeaveController : ControllerBase
     {
         private readonly ILeaveService _leaveService;
+        private readonly IUserRepository _userRepository;
 
-        public LeaveController(ILeaveService leaveService) => _leaveService = leaveService;
+        public LeaveController(ILeaveService leaveService, IUserRepository userRepository)
+        {
+            _leaveService = leaveService;
+            _userRepository = userRepository;
+        }
 
         [HttpGet]
         [Authorize]
         public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
-            => Ok(await _leaveService.GetAllAsync(cancellationToken));
+        {
+            // Get user ID and role from JWT token
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            int? userId = null;
+            if (!string.IsNullOrEmpty(userIdClaim) && int.TryParse(userIdClaim, out int parsedUserId))
+            {
+                userId = parsedUserId;
+            }
+
+            // Try multiple claim types for role
+            var roleClaim = User.FindFirst(ClaimTypes.Role)?.Value;
+            if (string.IsNullOrEmpty(roleClaim))
+            {
+                // Try alternative claim names
+                roleClaim = User.FindFirst("role")?.Value ?? User.FindFirst("Role")?.Value;
+            }
+            
+            int? userRole = null;
+            if (!string.IsNullOrEmpty(roleClaim) && int.TryParse(roleClaim, out int parsedRole))
+            {
+                userRole = parsedRole;
+            }
+            else if (userId.HasValue)
+            {
+                // If role is not in token, fetch from database for security
+                var user = await _userRepository.GetByIdAsync(userId.Value, cancellationToken);
+                if (user != null)
+                {
+                    userRole = (int)user.UserRole;
+                }
+            }
+
+            return Ok(await _leaveService.GetAllAsync(userId, userRole, cancellationToken));
+        }
 
         /// <summary>
         /// Get leave balances for a specific user
@@ -41,15 +81,6 @@ namespace ServerSide.Controllers
                 userId = userId,
                 balances = filteredBalances
             });
-        }
-
-        [HttpGet("{id}")]
-        [Authorize]
-        public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
-        {
-            var leave = await _leaveService.GetByIdAsync(id, cancellationToken);
-            if (leave == null) return NotFound(new { message = "Leave not found" });
-            return Ok(leave);
         }
 
         /// <summary>
@@ -88,11 +119,18 @@ namespace ServerSide.Controllers
         [Authorize]
         public async Task<IActionResult> ApproveLeave(int id, [FromBody] ApproveLeaveDto? approveLeaveDto, CancellationToken cancellationToken)
         {
-            // Get approver ID from JWT token
+            // Get approver ID and role from JWT token
             var approverIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if (string.IsNullOrEmpty(approverIdClaim) || !int.TryParse(approverIdClaim, out int approverId))
             {
                 return Unauthorized(new { message = "Invalid user token" });
+            }
+
+            // Check if user is Admin
+            var roleClaim = User.FindFirst(ClaimTypes.Role)?.Value;
+            if (string.IsNullOrEmpty(roleClaim) || !int.TryParse(roleClaim, out int userRole) || userRole != (int)Role.Admin)
+            {
+                return StatusCode(403, new { message = "Only administrators can approve leave requests" });
             }
 
             var (success, errorMessage) = await _leaveService.ApproveLeaveAsync(id, approverId, approveLeaveDto, cancellationToken);
@@ -118,11 +156,18 @@ namespace ServerSide.Controllers
                 return BadRequest(ModelState);
             }
 
-            // Get approver ID from JWT token
+            // Get approver ID and role from JWT token
             var approverIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if (string.IsNullOrEmpty(approverIdClaim) || !int.TryParse(approverIdClaim, out int approverId))
             {
                 return Unauthorized(new { message = "Invalid user token" });
+            }
+
+            // Check if user is Admin
+            var roleClaim = User.FindFirst(ClaimTypes.Role)?.Value;
+            if (string.IsNullOrEmpty(roleClaim) || !int.TryParse(roleClaim, out int userRole) || userRole != (int)Role.Admin)
+            {
+                return StatusCode(403, new { message = "Only administrators can reject leave requests" });
             }
 
             var (success, errorMessage) = await _leaveService.RejectLeaveAsync(id, approverId, rejectLeaveDto, cancellationToken);
@@ -134,6 +179,39 @@ namespace ServerSide.Controllers
 
             var leave = await _leaveService.GetByIdAsync(id, cancellationToken);
             return Ok(new { message = "Leave rejected successfully", data = leave });
+        }
+
+        /// <summary>
+        /// Cancel leave - Employee endpoint (only for own pending leaves) - Deletes the leave request
+        /// </summary>
+        [HttpPost("{id}/cancel")]
+        [Authorize]
+        public async Task<IActionResult> CancelLeave(int id, CancellationToken cancellationToken)
+        {
+            // Get user ID from JWT token
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userIdClaim) || !int.TryParse(userIdClaim, out int userId))
+            {
+                return Unauthorized(new { message = "Invalid user token" });
+            }
+
+            var (success, errorMessage) = await _leaveService.CancelLeaveAsync(id, userId, cancellationToken);
+
+            if (!success)
+            {
+                return BadRequest(new { message = errorMessage ?? "Failed to cancel leave request" });
+            }
+
+            return Ok(new { message = "Leave request cancelled and deleted successfully" });
+        }
+
+        [HttpGet("{id}")]
+        [Authorize]
+        public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
+        {
+            var leave = await _leaveService.GetByIdAsync(id, cancellationToken);
+            if (leave == null) return NotFound(new { message = "Leave not found" });
+            return Ok(leave);
         }
 
         /// <summary>

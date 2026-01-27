@@ -40,13 +40,32 @@ namespace ServerSide.BLL.Services
         protected override Expression<Func<Leave, bool>> GetIdFilterExpression(int id)
             => leave => leave.Id == id;
 
-        public async Task<IEnumerable<LeaveDto>> GetAllAsync(CancellationToken cancellationToken = default)
+        public async Task<IEnumerable<LeaveDto>> GetAllAsync(int? userId = null, int? userRole = null, CancellationToken cancellationToken = default)
         {
-            var leaves = await _context.Leaves
+            var query = _context.Leaves
                 .Include(l => l.Employee)
                 .Include(l => l.Approver)
-                .AsNoTracking()
-                .ToListAsync(cancellationToken);
+                .Include(l => l.LeaveBalance)
+                .AsNoTracking();
+
+            // Only Admin (Role = 1) can see all leaves
+            // Everyone else (Employee, null, unknown) should only see their own leaves
+            if (userRole != (int)Role.Admin)
+            {
+                // If not admin, filter to show only their own leaves
+                if (userId.HasValue)
+                {
+                    query = query.Where(l => l.EmployeeId == userId.Value);
+                }
+                else
+                {
+                    // If userId is not available, return empty list for security
+                    return new List<LeaveDto>();
+                }
+            }
+            // If userRole is Admin, show all leaves (no filter)
+
+            var leaves = await query.ToListAsync(cancellationToken);
 
             return leaves.Select(l => MapToDto(l)).ToList();
         }
@@ -56,6 +75,7 @@ namespace ServerSide.BLL.Services
             var leave = await _context.Leaves
                 .Include(l => l.Employee)
                 .Include(l => l.Approver)
+                .Include(l => l.LeaveBalance)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(l => l.Id == id, cancellationToken);
 
@@ -88,16 +108,18 @@ namespace ServerSide.BLL.Services
                     return (false, null, "User not found");
                 }
 
-                // Check leave balance
-                var balance = await _userLeaveBalanceRepository.GetByUserAndLeaveBalanceAsync(userId, applyLeaveDto.LeaveBalanceId, cancellationToken);
+                // Check leave balance - find LeaveBalance by userId and leaveBalanceId
+                var balance = await _context.LeaveBalances
+                    .FirstOrDefaultAsync(lb => lb.UserId == userId && lb.Id == applyLeaveDto.LeaveBalanceId, cancellationToken);
+                
                 if (balance == null)
                 {
-                    return (false, null, $"No leave balance found for this leave balance. Please contact administrator to allocate leave days.");
+                    return (false, null, $"No leave balance found for this user. Please contact administrator to allocate leave days.");
                 }
 
-                if (balance.AvailableDays < numberOfDays)
+                if (balance.AvailableDay < numberOfDays)
                 {
-                    return (false, null, $"Insufficient leave balance. Available: {balance.AvailableDays} days, Requested: {numberOfDays} days");
+                    return (false, null, $"Insufficient leave balance. Available: {balance.AvailableDay} days, Requested: {numberOfDays} days");
                 }
 
                 // Create leave application
@@ -125,6 +147,7 @@ namespace ServerSide.BLL.Services
                 // Reload leave with includes
                 var createdLeave = await _context.Leaves
                     .Include(l => l.Employee)
+                    .Include(l => l.LeaveBalance)
                     .FirstOrDefaultAsync(l => l.Id == leave.Id, cancellationToken);
 
                 // Send email notification to admin
@@ -144,6 +167,7 @@ namespace ServerSide.BLL.Services
             {
                 var leave = await _context.Leaves
                     .Include(l => l.Employee)
+                    .Include(l => l.LeaveBalance)
                     .FirstOrDefaultAsync(l => l.Id == leaveId, cancellationToken);
 
                 if (leave == null)
@@ -156,16 +180,18 @@ namespace ServerSide.BLL.Services
                     return (false, $"Leave application is already {leave.Status.ToString()}");
                 }
 
-                // Check leave balance again (in case it changed)
-                var balance = await _userLeaveBalanceRepository.GetByUserAndLeaveBalanceAsync(leave.EmployeeId, leave.LeaveBalanceId, cancellationToken);
+                // Check leave balance again (in case it changed) - use LeaveBalance directly
+                var balance = await _context.LeaveBalances
+                    .FirstOrDefaultAsync(lb => lb.UserId == leave.EmployeeId && lb.Id == leave.LeaveBalanceId, cancellationToken);
+                
                 if (balance == null)
                 {
                     return (false, "Leave balance not found");
                 }
 
-                if (balance.AvailableDays < leave.NumberOfDays)
+                if (balance.AvailableDay < leave.NumberOfDays)
                 {
-                    return (false, $"Insufficient leave balance. Available: {balance.AvailableDays} days, Requested: {leave.NumberOfDays} days");
+                    return (false, $"Insufficient leave balance. Available: {balance.AvailableDay} days, Requested: {leave.NumberOfDays} days");
                 }
 
                 // Update leave status
@@ -173,9 +199,9 @@ namespace ServerSide.BLL.Services
                 leave.ApprovedBy = approverId;
                 leave.ApprovedAt = DateTime.UtcNow;
 
-                // Update leave balance
+                // Update leave balance - increment UsedDays and recalculate AvailableDay
                 balance.UsedDays += leave.NumberOfDays;
-                balance.UpdatedAt = DateTime.UtcNow;
+                balance.AvailableDay = balance.TotalDays - balance.UsedDays;
 
                 var saved = await UnitOfWork.SaveChangesAsync(cancellationToken);
                 if (!saved)
@@ -200,6 +226,7 @@ namespace ServerSide.BLL.Services
             {
                 var leave = await _context.Leaves
                     .Include(l => l.Employee)
+                    .Include(l => l.LeaveBalance)
                     .FirstOrDefaultAsync(l => l.Id == leaveId, cancellationToken);
 
                 if (leave == null)
@@ -226,6 +253,48 @@ namespace ServerSide.BLL.Services
 
                 // Send rejection email
                 await SendLeaveRejectionEmailAsync(leave, cancellationToken);
+
+                return (true, null);
+            }
+            catch (Exception ex)
+            {
+                return (false, $"An error occurred: {ex.Message}");
+            }
+        }
+
+        public async Task<(bool Success, string? ErrorMessage)> CancelLeaveAsync(int leaveId, int userId, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var leave = await _context.Leaves
+                    .Include(l => l.LeaveBalance)
+                    .FirstOrDefaultAsync(l => l.Id == leaveId, cancellationToken);
+
+                if (leave == null)
+                {
+                    return (false, "Leave application not found");
+                }
+
+                // Only allow canceling own leaves
+                if (leave.EmployeeId != userId)
+                {
+                    return (false, "You can only cancel your own leave requests");
+                }
+
+                // Only allow canceling pending leaves
+                if (leave.Status != LeaveStatus.Pending)
+                {
+                    return (false, $"Cannot cancel leave. Leave is already {leave.Status.ToString()}");
+                }
+
+                // Delete the leave request
+                _context.Leaves.Remove(leave);
+                var saved = await UnitOfWork.SaveChangesAsync(cancellationToken);
+
+                if (!saved)
+                {
+                    return (false, "Failed to cancel leave request");
+                }
 
                 return (true, null);
             }
@@ -446,6 +515,7 @@ namespace ServerSide.BLL.Services
                 EmployeeName = leave.Employee?.Name,
                 EmployeeEmail = leave.Employee?.Email,
                 LeaveBalanceId = leave.LeaveBalanceId,
+                LeaveBalanceName = leave.LeaveBalance?.Name,
                 StartDate = leave.StartDate,
                 EndDate = leave.EndDate,
                 NumberOfDays = leave.NumberOfDays,

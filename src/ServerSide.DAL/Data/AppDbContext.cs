@@ -202,6 +202,13 @@ namespace ServerSide.DAL.Data
                 .HasForeignKey(l => l.ApprovedBy)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // Leave-LeaveBalance Relationship
+            modelBuilder.Entity<Leave>()
+                .HasOne(l => l.LeaveBalance)
+                .WithMany()
+                .HasForeignKey(l => l.LeaveBalanceId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             // UserLeaveBalance-User Relationship
             modelBuilder.Entity<UserLeaveBalance>()
                 .HasOne(ulb => ulb.User)

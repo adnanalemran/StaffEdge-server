@@ -11,6 +11,7 @@ namespace ServerSide.DAL.Domain
         public User? Employee { get; set; }
 
         public int LeaveBalanceId { get; set; }
+        public LeaveBalance? LeaveBalance { get; set; }
         
         [Required]
         public DateTime StartDate { get; set; }

@@ -8,11 +8,12 @@ namespace ServerSide.BLL.Interface
 {
     public interface ILeaveService
     {
-        Task<IEnumerable<LeaveDto>> GetAllAsync(CancellationToken cancellationToken = default);
+        Task<IEnumerable<LeaveDto>> GetAllAsync(int? userId = null, int? userRole = null, CancellationToken cancellationToken = default);
         Task<LeaveDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
         Task<(bool Success, LeaveDto? Leave, string? ErrorMessage)> ApplyLeaveAsync(int userId, ApplyLeaveDto applyLeaveDto, CancellationToken cancellationToken = default);
         Task<(bool Success, string? ErrorMessage)> ApproveLeaveAsync(int leaveId, int approverId, ApproveLeaveDto? approveLeaveDto = null, CancellationToken cancellationToken = default);
         Task<(bool Success, string? ErrorMessage)> RejectLeaveAsync(int leaveId, int approverId, RejectLeaveDto rejectLeaveDto, CancellationToken cancellationToken = default);
+        Task<(bool Success, string? ErrorMessage)> CancelLeaveAsync(int leaveId, int userId, CancellationToken cancellationToken = default);
         Task<IEnumerable<UserLeaveBalanceDto>> GetUserLeaveBalancesAsync(int userId, CancellationToken cancellationToken = default);
         Task<UserLeaveBalanceResponseDto> GetUserLeaveBalancesWithTypesAsync(int userId, CancellationToken cancellationToken = default);
         Task<(bool Success, UserLeaveBalanceDto? Balance, string? ErrorMessage)> AllocateLeaveBalanceAsync(AllocateLeaveBalanceDto allocateDto, CancellationToken cancellationToken = default);
