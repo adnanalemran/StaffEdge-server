@@ -20,6 +20,7 @@ namespace ServerSide.DAL.Data
         public DbSet<Holiday> Holidays => Set<Holiday>();
         public DbSet<Announcement> Announcements => Set<Announcement>();
         public DbSet<TaskItem> Tasks => Set<TaskItem>();
+        public DbSet<Bookmark> Bookmarks => Set<Bookmark>();
         public DbSet<Department> Departments => Set<Department>();
         public DbSet<Leave> Leaves => Set<Leave>();
         public DbSet<UserLeaveBalance> UserLeaveBalances => Set<UserLeaveBalance>();

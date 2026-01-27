@@ -27,6 +27,7 @@ namespace ServerSide.BLL.Extensions
             services.AddScoped<IHolidayRepository, HolidayRepository>();
             services.AddScoped<IAnnouncementRepository, AnnouncementRepository>();
             services.AddScoped<ITaskRepository, TaskRepository>();
+            services.AddScoped<IBookmarkRepository, BookmarkRepository>();
             services.AddScoped<IDepartmentRepository, DepartmentRepository>();
             services.AddScoped<ILeaveRepository, LeaveRepository>();
             services.AddScoped<IUserLeaveBalanceRepository, UserLeaveBalanceRepository>();
@@ -45,6 +46,7 @@ namespace ServerSide.BLL.Extensions
             services.AddScoped<ILeaveBalanceService, LeaveBalanceService>();
             services.AddScoped<IAnnouncementService, AnnouncementService>();
             services.AddScoped<ITaskService, TaskService>();
+            services.AddScoped<IBookmarkService, BookmarkService>();
             services.AddScoped<IEmailService, EmailService>();
 
             return services;
