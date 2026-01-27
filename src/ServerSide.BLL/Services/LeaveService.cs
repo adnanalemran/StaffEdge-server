@@ -643,10 +643,10 @@ namespace ServerSide.BLL.Services
                     // In production, you might want to log this to a logging service
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 // Log error but don't fail the operation
-                // In production, log to a logging service: ex.Message
+                // In production, log to a logging service
             }
         }
 
