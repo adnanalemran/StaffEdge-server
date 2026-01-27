@@ -52,6 +52,7 @@ namespace ServerSide.BLL.Extensions
             services.AddScoped<ITaskService, TaskService>();
             services.AddScoped<IBookmarkService, BookmarkService>();
             services.AddScoped<IDashboardService, DashboardService>();
+            services.AddScoped<IAIAnalysisService, AIAnalysisService>();
             services.AddScoped<IEmailService, EmailService>();
             services.AddScoped<IAttendanceService, AttendanceService>();
             services.AddScoped<IPerformanceReviewService, PerformanceReviewService>();
