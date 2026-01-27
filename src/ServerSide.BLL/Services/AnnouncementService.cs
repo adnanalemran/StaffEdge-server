@@ -35,7 +35,10 @@ namespace ServerSide.BLL.Services
         public async Task<IEnumerable<AnnouncementDto>> GetAllAsync(CancellationToken cancellationToken = default)
         {
             var data = await _announcementRepository.GetAllAsync(cancellationToken);
+            if (data == null) return new List<AnnouncementDto>();
+            
             return data
+                .Where(a => a != null)
                 .OrderByDescending(a => a.CreatedAt)
                 .Select(MapToDto);
         }
@@ -114,16 +117,21 @@ namespace ServerSide.BLL.Services
 
         private static AnnouncementDto MapToDto(Announcement entity)
         {
+            if (entity == null)
+            {
+                throw new ArgumentNullException(nameof(entity));
+            }
+
             return new AnnouncementDto
             {
                 Id = entity.Id,
-                Title = entity.Title,
-                Content = entity.Content,
+                Title = entity.Title ?? string.Empty,
+                Content = entity.Content ?? string.Empty,
                 AuthorId = entity.AuthorId,
-                AuthorName = entity.AuthorName,
-                Priority = entity.Priority,
+                AuthorName = entity.AuthorName ?? string.Empty,
+                Priority = entity.Priority ?? "medium",
                 IsActive = entity.IsActive,
-                TargetAudience = entity.TargetAudience,
+                TargetAudience = entity.TargetAudience ?? "all",
                 CreatedAt = entity.CreatedAt,
                 UpdatedAt = entity.UpdatedAt
             };

@@ -25,6 +25,10 @@ namespace ServerSide.DAL.Data
         public DbSet<Leave> Leaves => Set<Leave>();
         public DbSet<UserLeaveBalance> UserLeaveBalances => Set<UserLeaveBalance>();
         public DbSet<LeaveBalance> LeaveBalances => Set<LeaveBalance>();
+        public DbSet<Attendance> Attendances => Set<Attendance>();
+        public DbSet<PerformanceReview> PerformanceReviews => Set<PerformanceReview>();
+        public DbSet<Notification> Notifications => Set<Notification>();
+        public DbSet<Overtime> Overtimes => Set<Overtime>();
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -234,6 +238,108 @@ namespace ServerSide.DAL.Data
                 .HasOne(lb => lb.User)
                 .WithMany()
                 .HasForeignKey(lb => lb.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // ===== ATTENDANCE CONFIGURATION =====
+            
+            // Index on EmployeeId
+            modelBuilder.Entity<Attendance>()
+                .HasIndex(a => a.EmployeeId);
+            
+            // Index on ClockInTime
+            modelBuilder.Entity<Attendance>()
+                .HasIndex(a => a.ClockInTime);
+            
+            // Composite index for Employee + Date
+            modelBuilder.Entity<Attendance>()
+                .HasIndex(a => new { a.EmployeeId, a.ClockInTime });
+            
+            // Attendance-User Relationship
+            modelBuilder.Entity<Attendance>()
+                .HasOne(a => a.Employee)
+                .WithMany()
+                .HasForeignKey(a => a.EmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // ===== PERFORMANCE REVIEW CONFIGURATION =====
+            
+            // Index on EmployeeId
+            modelBuilder.Entity<PerformanceReview>()
+                .HasIndex(pr => pr.EmployeeId);
+            
+            // Index on ReviewerId
+            modelBuilder.Entity<PerformanceReview>()
+                .HasIndex(pr => pr.ReviewerId);
+            
+            // Index on ReviewDate
+            modelBuilder.Entity<PerformanceReview>()
+                .HasIndex(pr => pr.ReviewDate);
+            
+            // PerformanceReview-Employee Relationship
+            modelBuilder.Entity<PerformanceReview>()
+                .HasOne(pr => pr.Employee)
+                .WithMany()
+                .HasForeignKey(pr => pr.EmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
+            
+            // PerformanceReview-Reviewer Relationship
+            modelBuilder.Entity<PerformanceReview>()
+                .HasOne(pr => pr.Reviewer)
+                .WithMany()
+                .HasForeignKey(pr => pr.ReviewerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // ===== NOTIFICATION CONFIGURATION =====
+            
+            // Index on UserId
+            modelBuilder.Entity<Notification>()
+                .HasIndex(n => n.UserId);
+            
+            // Index on IsRead
+            modelBuilder.Entity<Notification>()
+                .HasIndex(n => n.IsRead);
+            
+            // Composite index for User + IsRead
+            modelBuilder.Entity<Notification>()
+                .HasIndex(n => new { n.UserId, n.IsRead });
+            
+            // Notification-User Relationship
+            modelBuilder.Entity<Notification>()
+                .HasOne(n => n.User)
+                .WithMany()
+                .HasForeignKey(n => n.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // ===== OVERTIME CONFIGURATION =====
+            
+            // Index on EmployeeId
+            modelBuilder.Entity<Overtime>()
+                .HasIndex(o => o.EmployeeId);
+            
+            // Index on Date
+            modelBuilder.Entity<Overtime>()
+                .HasIndex(o => o.Date);
+            
+            // Index on Status
+            modelBuilder.Entity<Overtime>()
+                .HasIndex(o => o.Status);
+            
+            // Composite index for Employee + Date
+            modelBuilder.Entity<Overtime>()
+                .HasIndex(o => new { o.EmployeeId, o.Date });
+            
+            // Overtime-Employee Relationship
+            modelBuilder.Entity<Overtime>()
+                .HasOne(o => o.Employee)
+                .WithMany()
+                .HasForeignKey(o => o.EmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
+            
+            // Overtime-ApprovedBy Relationship
+            modelBuilder.Entity<Overtime>()
+                .HasOne(o => o.ApprovedBy)
+                .WithMany()
+                .HasForeignKey(o => o.ApprovedById)
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }

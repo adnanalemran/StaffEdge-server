@@ -32,6 +32,10 @@ namespace ServerSide.BLL.Extensions
             services.AddScoped<ILeaveRepository, LeaveRepository>();
             services.AddScoped<IUserLeaveBalanceRepository, UserLeaveBalanceRepository>();
             services.AddScoped<ILeaveBalanceRepository, LeaveBalanceRepository>();
+            services.AddScoped<IAttendanceRepository, AttendanceRepository>();
+            services.AddScoped<IPerformanceReviewRepository, PerformanceReviewRepository>();
+            services.AddScoped<INotificationRepository, NotificationRepository>();
+            services.AddScoped<IOvertimeRepository, OvertimeRepository>();
 
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
@@ -47,7 +51,12 @@ namespace ServerSide.BLL.Extensions
             services.AddScoped<IAnnouncementService, AnnouncementService>();
             services.AddScoped<ITaskService, TaskService>();
             services.AddScoped<IBookmarkService, BookmarkService>();
+            services.AddScoped<IDashboardService, DashboardService>();
             services.AddScoped<IEmailService, EmailService>();
+            services.AddScoped<IAttendanceService, AttendanceService>();
+            services.AddScoped<IPerformanceReviewService, PerformanceReviewService>();
+            services.AddScoped<INotificationService, NotificationService>();
+            services.AddScoped<IOvertimeService, OvertimeService>();
 
             return services;
         }

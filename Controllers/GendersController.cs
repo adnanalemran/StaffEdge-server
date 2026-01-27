@@ -38,9 +38,12 @@ namespace ServerSide.Controllers
 
         [HttpPost]
         [Authorize]
-        public async Task<IActionResult> Create(CreateGenderDto createGenderDto, CancellationToken cancellationToken)
+        public async Task<IActionResult> Create([FromBody] CreateGenderDto createGenderDto, CancellationToken cancellationToken)
         {
-            
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
 
             try
             {
@@ -60,8 +63,18 @@ namespace ServerSide.Controllers
 
         [HttpPut("{id}")]
         [Authorize]
-        public async Task<IActionResult> Update(int id, UpdateGenderDto updateGenderDto, CancellationToken cancellationToken)
+        public async Task<IActionResult> Update(int id, [FromBody] UpdateGenderDto updateGenderDto, CancellationToken cancellationToken)
         {
+            if (id <= 0)
+            {
+                return BadRequest(new { message = "Invalid gender ID" });
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
             var updated = await _genderService.UpdateAsync(id, updateGenderDto, cancellationToken);
             if (!updated) return BadRequest(new { message = "Update failed. Gender not found." });
 
@@ -73,6 +86,11 @@ namespace ServerSide.Controllers
         [Authorize]
         public async Task<IActionResult> ToggleStatus(int id, CancellationToken cancellationToken)
         {
+            if (id <= 0)
+            {
+                return BadRequest(new { message = "Invalid gender ID" });
+            }
+
             var result = await _genderService.ToggleStatusAsync(id, cancellationToken);
             if (!result) return NotFound(new { message = "Gender not found" });
 
@@ -84,9 +102,21 @@ namespace ServerSide.Controllers
         [Authorize]
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
         {
-            var ok = await _genderService.DeleteAsync(id, cancellationToken);
-            if (!ok) return NotFound(new { message = "Gender not found" });
-            return Ok(new { message = "Gender deleted successfully" });
+            if (id <= 0)
+            {
+                return BadRequest(new { message = "Invalid gender ID" });
+            }
+
+            try
+            {
+                var ok = await _genderService.DeleteAsync(id, cancellationToken);
+                if (!ok) return NotFound(new { message = "Gender not found" });
+                return Ok(new { message = "Gender deleted successfully" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred while deleting the gender.", detail = ex.Message });
+            }
         }
     }
 }

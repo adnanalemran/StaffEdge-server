@@ -180,13 +180,24 @@ namespace ServerSide.BLL.Services
                     return (false, $"Leave application is already {leave.Status.ToString()}");
                 }
 
-                // Check leave balance again (in case it changed) - use LeaveBalance directly
-                var balance = await _context.LeaveBalances
-                    .FirstOrDefaultAsync(lb => lb.UserId == leave.EmployeeId && lb.Id == leave.LeaveBalanceId, cancellationToken);
-                
+                // Use the already-loaded LeaveBalance from the include, or load it if not loaded
+                var balance = leave.LeaveBalance;
                 if (balance == null)
                 {
-                    return (false, "Leave balance not found");
+                    // If not loaded, query it separately
+                    balance = await _context.LeaveBalances
+                        .FirstOrDefaultAsync(lb => lb.UserId == leave.EmployeeId && lb.Id == leave.LeaveBalanceId, cancellationToken);
+                    
+                    if (balance == null)
+                    {
+                        return (false, "Leave balance not found");
+                    }
+                }
+
+                // Verify the balance belongs to the correct user
+                if (balance.UserId != leave.EmployeeId || balance.Id != leave.LeaveBalanceId)
+                {
+                    return (false, "Leave balance mismatch");
                 }
 
                 if (balance.AvailableDay < leave.NumberOfDays)
@@ -202,6 +213,9 @@ namespace ServerSide.BLL.Services
                 // Update leave balance - increment UsedDays and recalculate AvailableDay
                 balance.UsedDays += leave.NumberOfDays;
                 balance.AvailableDay = balance.TotalDays - balance.UsedDays;
+                
+                // Ensure the balance is tracked for changes
+                _context.Entry(balance).State = Microsoft.EntityFrameworkCore.EntityState.Modified;
 
                 var saved = await UnitOfWork.SaveChangesAsync(cancellationToken);
                 if (!saved)

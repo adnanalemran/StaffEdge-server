@@ -21,6 +21,11 @@ namespace ServerSide.Controllers
         [Authorize]
         public async Task<IActionResult> GetByUser(int userId, CancellationToken cancellationToken)
         {
+            if (userId <= 0)
+            {
+                return BadRequest(new { message = "Invalid user ID" });
+            }
+
             var tasks = await _taskService.GetByUserAsync(userId, cancellationToken);
             return Ok(tasks);
         }
@@ -45,13 +50,18 @@ namespace ServerSide.Controllers
         [Authorize]
         public async Task<IActionResult> Update(int id, [FromBody] TaskDto taskDto, CancellationToken cancellationToken)
         {
+            if (id <= 0)
+            {
+                return BadRequest(new { message = "Invalid task ID" });
+            }
+
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
 
             var updated = await _taskService.UpdateAsync(id, taskDto, cancellationToken);
-            if (!updated) return BadRequest(new { message = "Update failed" });
+            if (!updated) return BadRequest(new { message = "Update failed. Task not found." });
 
             var task = await _taskService.GetByIdAsync(id, cancellationToken);
             return Ok(new { message = "Task updated successfully", data = task });
@@ -62,9 +72,21 @@ namespace ServerSide.Controllers
         [Authorize]
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
         {
-            var ok = await _taskService.DeleteAsync(id, cancellationToken);
-            if (!ok) return NotFound(new { message = "Task not found" });
-            return Ok(new { message = "Task deleted successfully" });
+            if (id <= 0)
+            {
+                return BadRequest(new { message = "Invalid task ID" });
+            }
+
+            try
+            {
+                var ok = await _taskService.DeleteAsync(id, cancellationToken);
+                if (!ok) return NotFound(new { message = "Task not found" });
+                return Ok(new { message = "Task deleted successfully" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred while deleting the task.", detail = ex.Message });
+            }
         }
     }
 }

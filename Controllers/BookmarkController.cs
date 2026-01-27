@@ -39,8 +39,13 @@ namespace ServerSide.Controllers
         [Authorize]
         public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
         {
+            if (id <= 0)
+            {
+                return BadRequest(new { message = "Invalid bookmark ID" });
+            }
+
             var bookmark = await _bookmarkService.GetByIdAsync(id, cancellationToken);
-            if (bookmark == null) return NotFound();
+            if (bookmark == null) return NotFound(new { message = "Bookmark not found" });
             return Ok(bookmark);
         }
 
@@ -64,13 +69,18 @@ namespace ServerSide.Controllers
         [Authorize]
         public async Task<IActionResult> Update(int id, [FromBody] BookmarkDto bookmarkDto, CancellationToken cancellationToken)
         {
+            if (id <= 0)
+            {
+                return BadRequest(new { message = "Invalid bookmark ID" });
+            }
+
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
 
             var updated = await _bookmarkService.UpdateAsync(id, bookmarkDto, cancellationToken);
-            if (!updated) return BadRequest(new { message = "Update failed" });
+            if (!updated) return BadRequest(new { message = "Update failed. Bookmark not found." });
 
             var bookmark = await _bookmarkService.GetByIdAsync(id, cancellationToken);
             return Ok(new { message = "Bookmark updated successfully", data = bookmark });
@@ -81,9 +91,21 @@ namespace ServerSide.Controllers
         [Authorize]
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
         {
-            var ok = await _bookmarkService.DeleteAsync(id, cancellationToken);
-            if (!ok) return NotFound(new { message = "Bookmark not found" });
-            return Ok(new { message = "Bookmark deleted successfully" });
+            if (id <= 0)
+            {
+                return BadRequest(new { message = "Invalid bookmark ID" });
+            }
+
+            try
+            {
+                var ok = await _bookmarkService.DeleteAsync(id, cancellationToken);
+                if (!ok) return NotFound(new { message = "Bookmark not found" });
+                return Ok(new { message = "Bookmark deleted successfully" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred while deleting the bookmark.", detail = ex.Message });
+            }
         }
     }
 }
