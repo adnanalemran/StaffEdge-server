@@ -31,6 +31,10 @@ namespace ServerSide.DAL.Domain
         
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? ReadAt { get; set; }
+        
+        // Soft delete & auditing
+        public bool IsDeleted { get; set; } = false;
+        public DateTime? UpdatedAt { get; set; }
     }
     
     public enum NotificationType
@@ -44,6 +48,7 @@ namespace ServerSide.DAL.Domain
         LeavePending = 7,
         Announcement = 8,
         TaskAssigned = 9,
-        ReviewCompleted = 10
+        ReviewCompleted = 10,
+        ChatMessage = 11
     }
 }

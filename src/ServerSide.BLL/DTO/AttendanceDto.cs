@@ -23,6 +23,7 @@ namespace ServerSide.BLL.DTO
     {
         public string? WorkLocation { get; set; } = "office";
         public string? Notes { get; set; }
+        public DateTime? ClientClockInTime { get; set; }
     }
 
     public class ClockOutDto

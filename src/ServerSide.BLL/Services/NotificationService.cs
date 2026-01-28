@@ -60,6 +60,8 @@ namespace ServerSide.BLL.Services
 
             notification.IsRead = true;
             notification.ReadAt = DateTime.UtcNow;
+            // Detach navigation to avoid duplicate User tracking
+            notification.User = null;
 
             await _notificationRepository.Update(notification, cancellationToken);
             return await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -74,6 +76,8 @@ namespace ServerSide.BLL.Services
             {
                 notification.IsRead = true;
                 notification.ReadAt = DateTime.UtcNow;
+                // Detach navigation to avoid duplicate User tracking
+                notification.User = null;
                 await _notificationRepository.Update(notification, cancellationToken);
             }
 
@@ -86,7 +90,11 @@ namespace ServerSide.BLL.Services
             var notification = notifications.FirstOrDefault();
             if (notification == null) return false;
 
-            await _notificationRepository.Remove(notification);
+            // Soft delete instead of physical removal
+            notification.IsDeleted = true;
+            notification.UpdatedAt = DateTime.UtcNow;
+
+            await _notificationRepository.Update(notification, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return true;
         }
