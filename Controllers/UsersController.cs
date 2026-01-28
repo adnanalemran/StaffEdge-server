@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 using ServerSide.BLL.DTO;
 using ServerSide.BLL.Interface;
 using ServerSide.DAL.Domain;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 
 namespace ServerSide.Controllers
@@ -86,9 +89,9 @@ namespace ServerSide.Controllers
             {
                 // Extract department information from exception data
                 var departments = new List<object>();
-                if (ex.Data.Contains("DepartmentCount"))
+                if (ex.Data.Contains("DepartmentCount") && ex.Data["DepartmentCount"] != null)
                 {
-                    var count = (int)ex.Data["DepartmentCount"];
+                    var count = (int)ex.Data["DepartmentCount"]!;
                     var ids = ex.Data["DepartmentIds"]?.ToString()?.Split(',') ?? Array.Empty<string>();
                     
                     for (int i = 0; i < count && i < ids.Length; i++)
@@ -99,7 +102,7 @@ namespace ServerSide.Controllers
                         }
                     }
                 }
-                
+
                 if (departments.Any())
                 {
                     return BadRequest(new 
@@ -121,7 +124,7 @@ namespace ServerSide.Controllers
         /// Invite a new user to join the team by sending them an email invitation with login credentials
         /// </summary>
         [HttpPost("invite")]
-        [Authorize]
+        [AllowAnonymous]
         public async Task<IActionResult> InviteUser([FromBody] InviteUserDto inviteUserDto, CancellationToken cancellationToken)
         {
             if (!ModelState.IsValid)

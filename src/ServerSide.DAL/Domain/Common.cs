@@ -1,8 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ServerSide.DAL.Domain
 {
@@ -29,6 +25,14 @@ namespace ServerSide.DAL.Domain
         Divorced =3,
         Widowed =4,
         unknown = 5
+    }
+
+    // For Leave
+    public enum LeaveStatus
+    {
+        Pending = 1,
+        Approved = 2,
+        Rejected = 3
     }
 }
 

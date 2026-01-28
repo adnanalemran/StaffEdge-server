@@ -17,13 +17,15 @@ namespace ServerSide.BLL.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly IEmailService _emailService;
         private readonly IDepartmentRepository _departmentRepository;
+        private readonly ILeaveBalanceRepository _leaveBalanceRepository;
 
-        public UserService(IUserRepository userRepository, IUnitOfWork unitOfWork, IEmailService emailService, IDepartmentRepository departmentRepository)
+        public UserService(IUserRepository userRepository, IUnitOfWork unitOfWork, IEmailService emailService, IDepartmentRepository departmentRepository, ILeaveBalanceRepository leaveBalanceRepository)
         {
             _userRepository = userRepository;
             _unitOfWork = unitOfWork;
             _emailService = emailService;
             _departmentRepository = departmentRepository;
+            _leaveBalanceRepository = leaveBalanceRepository;
         }
 
         public async Task<IEnumerable<UserDto>> GetUsersAsync(CancellationToken cancellationToken = default)
@@ -181,6 +183,16 @@ namespace ServerSide.BLL.Services
                 throw exception;
             }
 
+            // Delete all LeaveBalances associated with this user
+            var leaveBalances = await _leaveBalanceRepository.GetAll(lb => lb.UserId == id);
+            if (leaveBalances != null && leaveBalances.Any())
+            {
+                foreach (var leaveBalance in leaveBalances)
+                {
+                    await _leaveBalanceRepository.Remove(leaveBalance);
+                }
+            }
+
             await _userRepository.DeleteAsync(id, cancellationToken);
             return await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
@@ -210,6 +222,7 @@ namespace ServerSide.BLL.Services
                 // Create new user
                 var user = new User
                 {
+                    Name = inviteUserDto.Name,
                     Email = inviteUserDto.Email,
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword(generatedPassword),
                     UserRole = role,

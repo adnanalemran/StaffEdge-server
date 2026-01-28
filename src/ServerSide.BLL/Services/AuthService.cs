@@ -51,6 +51,7 @@ namespace ServerSide.BLL.Services
                 {
                     new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
                     new Claim(ClaimTypes.Name, user.Name ?? ""),
+                    new Claim(ClaimTypes.Role, ((int)user.UserRole).ToString()),
                 }),
                 Issuer = _config["Jwt:Issuer"],
                 Audience = _config["Jwt:Audience"],
@@ -139,6 +140,7 @@ namespace ServerSide.BLL.Services
                 {
                     new Claim(ClaimTypes.NameIdentifier, createdUser.Id.ToString()),
                     new Claim(ClaimTypes.Name, createdUser.Name ?? ""),
+                    new Claim(ClaimTypes.Role, ((int)createdUser.UserRole).ToString()),
                 }),
                 Issuer = _config["Jwt:Issuer"],
                 Audience = _config["Jwt:Audience"],

@@ -17,9 +17,19 @@ namespace ServerSide.DAL.Data
         public DbSet<User> Users => Set<User>();
         public DbSet<Gender> Genders => Set<Gender>();
         public DbSet<WorkDay> WorkDays => Set<WorkDay>();
+        public DbSet<WorkSheet> WorkSheets => Set<WorkSheet>();
         public DbSet<Holiday> Holidays => Set<Holiday>();
+        public DbSet<Announcement> Announcements => Set<Announcement>();
+        public DbSet<TaskItem> Tasks => Set<TaskItem>();
+        public DbSet<Bookmark> Bookmarks => Set<Bookmark>();
         public DbSet<Department> Departments => Set<Department>();
         public DbSet<Leave> Leaves => Set<Leave>();
+        public DbSet<UserLeaveBalance> UserLeaveBalances => Set<UserLeaveBalance>();
+        public DbSet<LeaveBalance> LeaveBalances => Set<LeaveBalance>();
+        public DbSet<Attendance> Attendances => Set<Attendance>();
+        public DbSet<PerformanceReview> PerformanceReviews => Set<PerformanceReview>();
+        public DbSet<Notification> Notifications => Set<Notification>();
+        public DbSet<Overtime> Overtimes => Set<Overtime>();
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -100,17 +110,39 @@ namespace ServerSide.DAL.Data
 
             // ====== LEAVE CONFIGURATION =====
 
-            // Index on UserId (foreign key)
+            // Index on EmployeeId (foreign key)
             modelBuilder.Entity<Leave>()
                 .HasIndex(l => l.EmployeeId);
 
-           //index on active
-           modelBuilder.Entity<Leave>()
-                .HasIndex(l => l.IsActive);
-
-            //index on name 
+            // Index on LeaveBalanceId
             modelBuilder.Entity<Leave>()
-                .HasIndex(l => l.Name);
+                .HasIndex(l => l.LeaveBalanceId);
+
+            // Index on Status
+            modelBuilder.Entity<Leave>()
+                .HasIndex(l => l.Status);
+
+            // Index on StartDate and EndDate for date range queries
+            modelBuilder.Entity<Leave>()
+                .HasIndex(l => l.StartDate);
+
+            modelBuilder.Entity<Leave>()
+                .HasIndex(l => l.EndDate);
+
+            // Composite index for Employee + Status (common query pattern)
+            modelBuilder.Entity<Leave>()
+                .HasIndex(l => new { l.EmployeeId, l.Status });
+
+            // ====== USER LEAVE BALANCE CONFIGURATION =====
+
+            // Unique index on UserId + LeaveBalanceId (one balance per user per leave balance)
+            modelBuilder.Entity<UserLeaveBalance>()
+                .HasIndex(ulb => new { ulb.UserId, ulb.LeaveBalanceId })
+                .IsUnique();
+
+            // Index on UserId
+            modelBuilder.Entity<UserLeaveBalance>()
+                .HasIndex(ulb => ulb.UserId);
 
 
             // ===== WORKDAY CONFIGURATION =====
@@ -163,6 +195,184 @@ namespace ServerSide.DAL.Data
                 .WithMany(d => d.Employees)
                 .HasForeignKey(u => u.DepartmentId)
                 .OnDelete(DeleteBehavior.SetNull);
+
+            // Leave-User (Employee) Relationship
+            modelBuilder.Entity<Leave>()
+                .HasOne(l => l.Employee)
+                .WithMany()
+                .HasForeignKey(l => l.EmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Leave-User (Approver) Relationship
+            modelBuilder.Entity<Leave>()
+                .HasOne(l => l.Approver)
+                .WithMany()
+                .HasForeignKey(l => l.ApprovedBy)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // WorkSheet-User (Employee) Relationship
+            modelBuilder.Entity<WorkSheet>()
+                .HasOne(w => w.Employee)
+                .WithMany()
+                .HasForeignKey(w => w.EmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // WorkSheet-User (Creator) Relationship
+            modelBuilder.Entity<WorkSheet>()
+                .HasOne(w => w.Creator)
+                .WithMany()
+                .HasForeignKey(w => w.CreatedBy)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            // Index on WorkSheet Date
+            modelBuilder.Entity<WorkSheet>()
+                .HasIndex(w => w.Date);
+
+            // Precision for WorkingHours
+            modelBuilder.Entity<WorkSheet>()
+                .Property(w => w.WorkingHours)
+                .HasPrecision(18, 2);
+
+            // Index on WorkSheet EmployeeId
+            modelBuilder.Entity<WorkSheet>()
+                .HasIndex(w => w.EmployeeId);
+
+            // Composite index for EmployeeId + Date
+            modelBuilder.Entity<WorkSheet>()
+                .HasIndex(w => new { w.EmployeeId, w.Date });
+
+            // Leave-LeaveBalance Relationship
+            modelBuilder.Entity<Leave>()
+                .HasOne(l => l.LeaveBalance)
+                .WithMany()
+                .HasForeignKey(l => l.LeaveBalanceId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // UserLeaveBalance-User Relationship
+            modelBuilder.Entity<UserLeaveBalance>()
+                .HasOne(ulb => ulb.User)
+                .WithMany()
+                .HasForeignKey(ulb => ulb.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // ====== LEAVE BALANCE CONFIGURATION =====
+
+            // Index on UserId (foreign key)
+            modelBuilder.Entity<LeaveBalance>()
+                .HasIndex(lb => lb.UserId);
+
+            // Index on Name (for searches and sorting)
+            modelBuilder.Entity<LeaveBalance>()
+                .HasIndex(lb => lb.Name);
+
+            // LeaveBalance-User Relationship
+            modelBuilder.Entity<LeaveBalance>()
+                .HasOne(lb => lb.User)
+                .WithMany()
+                .HasForeignKey(lb => lb.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // ===== ATTENDANCE CONFIGURATION =====
+            
+            // Index on EmployeeId
+            modelBuilder.Entity<Attendance>()
+                .HasIndex(a => a.EmployeeId);
+            
+            // Index on ClockInTime
+            modelBuilder.Entity<Attendance>()
+                .HasIndex(a => a.ClockInTime);
+            
+            // Composite index for Employee + Date
+            modelBuilder.Entity<Attendance>()
+                .HasIndex(a => new { a.EmployeeId, a.ClockInTime });
+            
+            // Attendance-User Relationship
+            modelBuilder.Entity<Attendance>()
+                .HasOne(a => a.Employee)
+                .WithMany()
+                .HasForeignKey(a => a.EmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // ===== PERFORMANCE REVIEW CONFIGURATION =====
+            
+            // Index on EmployeeId
+            modelBuilder.Entity<PerformanceReview>()
+                .HasIndex(pr => pr.EmployeeId);
+            
+            // Index on ReviewerId
+            modelBuilder.Entity<PerformanceReview>()
+                .HasIndex(pr => pr.ReviewerId);
+            
+            // Index on ReviewDate
+            modelBuilder.Entity<PerformanceReview>()
+                .HasIndex(pr => pr.ReviewDate);
+            
+            // PerformanceReview-Employee Relationship
+            modelBuilder.Entity<PerformanceReview>()
+                .HasOne(pr => pr.Employee)
+                .WithMany()
+                .HasForeignKey(pr => pr.EmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
+            
+            // PerformanceReview-Reviewer Relationship
+            modelBuilder.Entity<PerformanceReview>()
+                .HasOne(pr => pr.Reviewer)
+                .WithMany()
+                .HasForeignKey(pr => pr.ReviewerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // ===== NOTIFICATION CONFIGURATION =====
+            
+            // Index on UserId
+            modelBuilder.Entity<Notification>()
+                .HasIndex(n => n.UserId);
+            
+            // Index on IsRead
+            modelBuilder.Entity<Notification>()
+                .HasIndex(n => n.IsRead);
+            
+            // Composite index for User + IsRead
+            modelBuilder.Entity<Notification>()
+                .HasIndex(n => new { n.UserId, n.IsRead });
+            
+            // Notification-User Relationship
+            modelBuilder.Entity<Notification>()
+                .HasOne(n => n.User)
+                .WithMany()
+                .HasForeignKey(n => n.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // ===== OVERTIME CONFIGURATION =====
+            
+            // Index on EmployeeId
+            modelBuilder.Entity<Overtime>()
+                .HasIndex(o => o.EmployeeId);
+            
+            // Index on Date
+            modelBuilder.Entity<Overtime>()
+                .HasIndex(o => o.Date);
+            
+            // Index on Status
+            modelBuilder.Entity<Overtime>()
+                .HasIndex(o => o.Status);
+            
+            // Composite index for Employee + Date
+            modelBuilder.Entity<Overtime>()
+                .HasIndex(o => new { o.EmployeeId, o.Date });
+            
+            // Overtime-Employee Relationship
+            modelBuilder.Entity<Overtime>()
+                .HasOne(o => o.Employee)
+                .WithMany()
+                .HasForeignKey(o => o.EmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
+            
+            // Overtime-ApprovedBy Relationship
+            modelBuilder.Entity<Overtime>()
+                .HasOne(o => o.ApprovedBy)
+                .WithMany()
+                .HasForeignKey(o => o.ApprovedById)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

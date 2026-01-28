@@ -1,9 +1,9 @@
-﻿using ServerSide.DAL.Data;
+using ServerSide.DAL.Data;
 using ServerSide.DAL.Domain;
 using ServerSide.DAL.Interface;
 using System;
 using System.Collections.Generic;
-using System.Text;
+using System.Threading.Tasks;
 
 namespace ServerSide.DAL.Repository
 {
@@ -23,5 +23,5 @@ namespace ServerSide.DAL.Repository
             _context.Set<Leave>().Remove(leave);
             await Task.CompletedTask;
         }
-        }
+    }
 }
