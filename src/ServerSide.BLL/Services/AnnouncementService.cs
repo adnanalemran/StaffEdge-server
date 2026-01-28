@@ -16,17 +16,20 @@ namespace ServerSide.BLL.Services
         private readonly IAnnouncementRepository _announcementRepository;
         private readonly IUserRepository _userRepository;
         private readonly IEmailService _emailService;
+        private readonly INotificationService _notificationService;
 
         public AnnouncementService(
             IAnnouncementRepository announcementRepository,
             IUserRepository userRepository,
             IEmailService emailService,
+            INotificationService notificationService,
             IUnitOfWork unitOfWork
         ) : base(announcementRepository, unitOfWork)
         {
             _announcementRepository = announcementRepository;
             _userRepository = userRepository;
             _emailService = emailService;
+            _notificationService = notificationService;
         }
 
         protected override Expression<Func<Announcement, bool>> GetIdFilterExpression(int id)
@@ -139,21 +142,49 @@ namespace ServerSide.BLL.Services
 
         private async Task NotifyActiveEmployeesAsync(Announcement announcement, CancellationToken cancellationToken)
         {
-            // Fetch active employees
+            // Fetch active users
             var users = await _userRepository.GetAllAsync(cancellationToken);
-            var activeEmployees = users
-                .Where(u => u.IsActive && u.UserRole == Role.Employee)
-                .ToList();
 
-            if (!activeEmployees.Any()) return;
+            IEnumerable<User> targets = users.Where(u => u.IsActive);
+
+            // Filter by target audience: all | admin | employee
+            switch (announcement.TargetAudience?.ToLowerInvariant())
+            {
+                case "admin":
+                    targets = targets.Where(u => u.UserRole == Role.Admin);
+                    break;
+                case "employee":
+                    targets = targets.Where(u => u.UserRole == Role.Employee);
+                    break;
+                default:
+                    targets = targets.Where(u => u.UserRole == Role.Admin || u.UserRole == Role.Employee);
+                    break;
+            }
+
+            var targetList = targets.ToList();
+            if (!targetList.Any()) return;
 
             var subject = $"New Announcement: {announcement.Title}";
             var body = announcement.Content;
 
-            foreach (var user in activeEmployees)
+            foreach (var user in targetList)
             {
-                if (string.IsNullOrWhiteSpace(user.Email)) continue;
-                await _emailService.SendEmailAsync(user.Email, subject, body, true, cancellationToken);
+                // Send email if we have an address
+                if (!string.IsNullOrWhiteSpace(user.Email))
+                {
+                    await _emailService.SendEmailAsync(user.Email, subject, body, true, cancellationToken);
+                }
+
+                // Create in-app notification
+                await _notificationService.CreateAsync(new CreateNotificationDto
+                {
+                    UserId = user.Id,
+                    Title = subject,
+                    Message = body.Length > 140 ? body.Substring(0, 137) + "..." : body,
+                    Type = (int)NotificationType.Announcement,
+                    RelatedEntityType = "Announcement",
+                    RelatedEntityId = announcement.Id
+                }, cancellationToken);
             }
         }
     }

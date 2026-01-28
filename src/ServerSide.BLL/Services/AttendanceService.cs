@@ -30,14 +30,18 @@ namespace ServerSide.BLL.Services
                 return null; // Already clocked in
             }
 
+            var clockInUtc = clockInDto.ClientClockInTime.HasValue
+                ? clockInDto.ClientClockInTime.Value.ToUniversalTime()
+                : DateTime.UtcNow;
+
             var attendance = new Attendance
             {
                 EmployeeId = employeeId,
-                ClockInTime = DateTime.UtcNow,
+                ClockInTime = clockInUtc,
                 WorkLocation = clockInDto.WorkLocation ?? "office",
                 Notes = clockInDto.Notes,
                 Status = AttendanceStatus.Present,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = clockInUtc
             };
 
             await _attendanceRepository.Create(attendance);

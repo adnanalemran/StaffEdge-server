@@ -37,6 +37,7 @@ namespace ServerSide.BLL.Extensions
             services.AddScoped<IPerformanceReviewRepository, PerformanceReviewRepository>();
             services.AddScoped<INotificationRepository, NotificationRepository>();
             services.AddScoped<IOvertimeRepository, OvertimeRepository>();
+            services.AddScoped<IMessageRepository, MessageRepository>();
 
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
@@ -60,6 +61,7 @@ namespace ServerSide.BLL.Extensions
             services.AddScoped<IPerformanceReviewService, PerformanceReviewService>();
             services.AddScoped<INotificationService, NotificationService>();
             services.AddScoped<IOvertimeService, OvertimeService>();
+            services.AddScoped<IMessageService, MessageService>();
 
             return services;
         }

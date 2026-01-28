@@ -19,7 +19,7 @@ namespace ServerSide.Controllers
 
         [HttpGet]
         [Authorize]
-        public async Task<IActionResult> GetByUser([FromQuery] bool? isRead, CancellationToken cancellationToken)
+        public async Task<IActionResult> GetByUser([FromQuery] bool? isRead, [FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken cancellationToken = default)
         {
             if (this.RequireUserId(out int userId) != null)
             {
@@ -27,7 +27,15 @@ namespace ServerSide.Controllers
             }
 
             var notifications = await _notificationService.GetByUserAsync(userId, isRead, cancellationToken);
-            return Ok(notifications);
+            
+            // Simple in-memory pagination (results already sorted desc)
+            var total = notifications.Count;
+            var items = notifications
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+
+            return Ok(new { total, page, pageSize, items });
         }
 
         [HttpGet("unread-count")]

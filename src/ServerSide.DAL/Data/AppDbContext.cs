@@ -30,6 +30,7 @@ namespace ServerSide.DAL.Data
         public DbSet<PerformanceReview> PerformanceReviews => Set<PerformanceReview>();
         public DbSet<Notification> Notifications => Set<Notification>();
         public DbSet<Overtime> Overtimes => Set<Overtime>();
+        public DbSet<Message> Messages => Set<Message>();
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -335,6 +336,13 @@ namespace ServerSide.DAL.Data
             modelBuilder.Entity<Notification>()
                 .HasIndex(n => new { n.UserId, n.IsRead });
             
+            // Soft delete + created at for sorting
+            modelBuilder.Entity<Notification>()
+                .HasIndex(n => n.IsDeleted);
+
+            modelBuilder.Entity<Notification>()
+                .HasIndex(n => n.CreatedAt);
+            
             // Notification-User Relationship
             modelBuilder.Entity<Notification>()
                 .HasOne(n => n.User)
@@ -372,6 +380,23 @@ namespace ServerSide.DAL.Data
                 .HasOne(o => o.ApprovedBy)
                 .WithMany()
                 .HasForeignKey(o => o.ApprovedById)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // ===== MESSAGE CONFIGURATION =====
+
+            modelBuilder.Entity<Message>()
+                .HasIndex(m => new { m.SenderId, m.RecipientId, m.SentAt });
+
+            modelBuilder.Entity<Message>()
+                .HasOne(m => m.Sender)
+                .WithMany()
+                .HasForeignKey(m => m.SenderId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Message>()
+                .HasOne(m => m.Recipient)
+                .WithMany()
+                .HasForeignKey(m => m.RecipientId)
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }

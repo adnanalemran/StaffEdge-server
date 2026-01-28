@@ -20,10 +20,11 @@ namespace ServerSide.DAL.Repository
 
         public async Task<List<Notification>> GetByUserAsync(int userId, bool? isRead = null, CancellationToken cancellationToken = default)
         {
+            // We intentionally do NOT include the User navigation here to avoid
+            // multiple tracked instances of the same User when updating notifications.
             var query = _context.Notifications
-                .Include(n => n.User)
                 .AsNoTracking()
-                .Where(n => n.UserId == userId);
+                .Where(n => n.UserId == userId && !n.IsDeleted);
 
             if (isRead.HasValue)
             {
@@ -39,7 +40,7 @@ namespace ServerSide.DAL.Repository
         {
             return await _context.Notifications
                 .AsNoTracking()
-                .CountAsync(n => n.UserId == userId && !n.IsRead, cancellationToken);
+                .CountAsync(n => n.UserId == userId && !n.IsRead && !n.IsDeleted, cancellationToken);
         }
     }
 }
