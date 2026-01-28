@@ -10,8 +10,11 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Register Business Logic Layer (includes DAL dependencies)
+builder.Services.AddBusinessLogicLayer(builder.Configuration);
+
 // Add services to the container.
- 
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddOpenApi();
 builder.Services.AddControllers();
@@ -34,8 +37,7 @@ builder.Services.Configure<BrotliCompressionProviderOptions>(options =>
     options.Level = CompressionLevel.Fastest;
 });
 
-// Register Business Logic Layer (includes DAL dependencies)
-builder.Services.AddBusinessLogicLayer(builder.Configuration);
+
 
 // Configure CORS with specific origins
 builder.Services.AddCors(options =>
