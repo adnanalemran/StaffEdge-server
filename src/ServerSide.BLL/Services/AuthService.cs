@@ -194,8 +194,9 @@ namespace ServerSide.BLL.Services
         {
             try
             {
-                // Get user from database (need tracking for update)
+                // Get user from database with tracking enabled so password updates are persisted
                 var user = await _context.Users
+                    .AsTracking()
                     .FirstOrDefaultAsync(u => u.Id == userId);
 
                 if (user == null)
@@ -222,7 +223,8 @@ namespace ServerSide.BLL.Services
                 var saved = await _unitOfWork.SaveChangesAsync();
                 if (!saved)
                 {
-                    return (false, "Failed to update password");
+                    // This should be rare now that tracking is enabled; return a clearer message
+                    return (false, "Failed to update password. No changes were saved to the database.");
                 }
 
                 return (true, null);

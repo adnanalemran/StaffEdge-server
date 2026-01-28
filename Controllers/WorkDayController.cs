@@ -28,7 +28,7 @@ namespace ServerSide.Controllers
         }
 
         [HttpPost]
-        [Authorize]
+        [AllowAnonymous]
         public async Task<IActionResult> Create([FromBody] CreateWorkDayDto createWorkDayDto, CancellationToken cancellationToken)
         {
             if (!ModelState.IsValid)
