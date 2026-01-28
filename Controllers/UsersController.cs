@@ -124,7 +124,7 @@ namespace ServerSide.Controllers
         /// Invite a new user to join the team by sending them an email invitation with login credentials
         /// </summary>
         [HttpPost("invite")]
-        [Authorize]
+        [AllowAnonymous]
         public async Task<IActionResult> InviteUser([FromBody] InviteUserDto inviteUserDto, CancellationToken cancellationToken)
         {
             if (!ModelState.IsValid)

@@ -222,6 +222,7 @@ namespace ServerSide.BLL.Services
                 // Create new user
                 var user = new User
                 {
+                    Name = inviteUserDto.Name,
                     Email = inviteUserDto.Email,
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword(generatedPassword),
                     UserRole = role,
