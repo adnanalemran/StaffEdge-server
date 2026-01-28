@@ -23,25 +23,36 @@ namespace ServerSide.Controllers
         public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
         {
             var workday = await _workDayService.GetByIdAsync(id, cancellationToken);
-            if (workday == null) return NotFound();
+            if (workday == null) return NotFound(new { message = "Workday not found" });
             return Ok(workday);
         }
 
         [HttpPost]
         [Authorize]
-        public async Task<IActionResult> Create(CreateGenderDto createGenderDto, CancellationToken cancellationToken)
+        public async Task<IActionResult> Create([FromBody] CreateWorkDayDto createWorkDayDto, CancellationToken cancellationToken)
         {
-            var ok = await _workDayService.CreateAsync(createGenderDto, cancellationToken);
-            if (!ok) return BadRequest();
-            return Ok(createGenderDto);
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var ok = await _workDayService.CreateAsync(createWorkDayDto, cancellationToken);
+            if (!ok) return BadRequest(new { message = "Failed to create workday" });
+            
+            return Ok(new { message = "Workday created successfully", data = createWorkDayDto });
         }
 
         [HttpPut("{id}")]
         [Authorize]
-        public async Task<IActionResult> Update(int id, UpdateGenderDto updateGenderDto, CancellationToken cancellationToken)
+        public async Task<IActionResult> Update(int id, [FromBody] UpdateWorkDayDto updateWorkDayDto, CancellationToken cancellationToken)
         {
-            var updated = await _workDayService.UpdateAsync(id, updateGenderDto, cancellationToken);
-            if (!updated) return BadRequest(new { message = "Update failed" });
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var updated = await _workDayService.UpdateAsync(id, updateWorkDayDto, cancellationToken);
+            if (!updated) return BadRequest(new { message = "Update failed. Workday not found." });
 
             var workday = await _workDayService.GetByIdAsync(id, cancellationToken);
             return Ok(new { message = "Workday updated successfully", data = workday });
@@ -62,9 +73,16 @@ namespace ServerSide.Controllers
         [Authorize]
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
         {
-            var ok = await _workDayService.DeleteAsync(id, cancellationToken);
-            if (!ok) return NotFound(new { message = "Workday not found" });
-            return Ok(new { message = "Workday deleted successfully" });
+            try
+            {
+                var ok = await _workDayService.DeleteAsync(id, cancellationToken);
+                if (!ok) return NotFound(new { message = "Workday not found" });
+                return Ok(new { message = "Workday deleted successfully" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred while deleting the workday.", detail = ex.Message });
+            }
         }
     }
 }

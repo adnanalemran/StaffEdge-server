@@ -27,6 +27,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="SeedDemoData.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="src\ServerSide.BLL\ServerSide.BLL.csproj" />
   </ItemGroup>
 

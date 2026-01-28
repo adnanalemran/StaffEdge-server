@@ -25,8 +25,18 @@ namespace ServerSide.BLL.Extensions
             services.AddScoped<IGenderRepository, GenderRepository>();
             services.AddScoped<IWorkdayRepository, WorkdayRepository>();
             services.AddScoped<IHolidayRepository, HolidayRepository>();
+            services.AddScoped<IAnnouncementRepository, AnnouncementRepository>();
+            services.AddScoped<ITaskRepository, TaskRepository>();
+            services.AddScoped<IBookmarkRepository, BookmarkRepository>();
             services.AddScoped<IDepartmentRepository, DepartmentRepository>();
             services.AddScoped<ILeaveRepository, LeaveRepository>();
+            services.AddScoped<IUserLeaveBalanceRepository, UserLeaveBalanceRepository>();
+            services.AddScoped<ILeaveBalanceRepository, LeaveBalanceRepository>();
+            services.AddScoped<IAttendanceRepository, AttendanceRepository>();
+            services.AddScoped<IWorkSheetRepository, WorkSheetRepository>();
+            services.AddScoped<IPerformanceReviewRepository, PerformanceReviewRepository>();
+            services.AddScoped<INotificationRepository, NotificationRepository>();
+            services.AddScoped<IOvertimeRepository, OvertimeRepository>();
 
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
@@ -38,7 +48,18 @@ namespace ServerSide.BLL.Extensions
             services.AddScoped<IHolydayService, HolidayService>();
             services.AddScoped<IDepartmentService, DepartmentService>();
             services.AddScoped<ILeaveService, LeaveService>();
+            services.AddScoped<ILeaveBalanceService, LeaveBalanceService>();
+            services.AddScoped<IAnnouncementService, AnnouncementService>();
+            services.AddScoped<ITaskService, TaskService>();
+            services.AddScoped<IBookmarkService, BookmarkService>();
+            services.AddScoped<IDashboardService, DashboardService>();
+            services.AddScoped<IAIAnalysisService, AIAnalysisService>();
             services.AddScoped<IEmailService, EmailService>();
+            services.AddScoped<IAttendanceService, AttendanceService>();
+            services.AddScoped<IWorkSheetService, WorkSheetService>();
+            services.AddScoped<IPerformanceReviewService, PerformanceReviewService>();
+            services.AddScoped<INotificationService, NotificationService>();
+            services.AddScoped<IOvertimeService, OvertimeService>();
 
             return services;
         }

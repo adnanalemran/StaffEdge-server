@@ -36,25 +36,32 @@ namespace ServerSide.BLL.Services
             return workday == null ? null : MapToDto(workday);
         }
 
-        public async Task<bool> CreateAsync(CreateGenderDto createGenderDto, CancellationToken cancellationToken = default)
+        public async Task<bool> CreateAsync(CreateWorkDayDto createWorkDayDto, CancellationToken cancellationToken = default)
         {
+            // Ensure Name is never null/empty to satisfy DB NOT NULL constraint
+            var name = string.IsNullOrWhiteSpace(createWorkDayDto.Name)
+                ? "Workday"
+                : createWorkDayDto.Name.Trim();
+
             var workday = new WorkDay
             {
-                Name = createGenderDto.Name,
-                IsActive = createGenderDto.IsActive
+                Name = name,
+                IsActive = createWorkDayDto.IsActive
             };
 
             await _workdayRepository.AddAsync(workday, cancellationToken);
             return await UnitOfWork.SaveChangesAsync(cancellationToken);
         }
 
-        public async Task<bool> UpdateAsync(int id, UpdateGenderDto updateGenderDto, CancellationToken cancellationToken = default)
+        public async Task<bool> UpdateAsync(int id, UpdateWorkDayDto updateWorkDayDto, CancellationToken cancellationToken = default)
         {
             var workday = await _workdayRepository.GetByIdAsync(id, cancellationToken);
             if (workday == null) return false;
 
-            if (!string.IsNullOrEmpty(updateGenderDto.Name)) workday.Name = updateGenderDto.Name;
-            if (updateGenderDto.IsActive.HasValue) workday.IsActive = updateGenderDto.IsActive.Value;
+            if (!string.IsNullOrWhiteSpace(updateWorkDayDto.Name)) 
+                workday.Name = updateWorkDayDto.Name.Trim();
+            if (updateWorkDayDto.IsActive.HasValue) 
+                workday.IsActive = updateWorkDayDto.IsActive.Value;
 
             await _workdayRepository.UpdateAsync(workday, cancellationToken);
             return await UnitOfWork.SaveChangesAsync(cancellationToken);
